@@ -1,0 +1,29 @@
+# Build outputs
+/dist/
+**/bin/
+**/obj/
+
+# Local build toolchain (Inno Setup portable install and downloads)
+/tools/
+
+# Test and packaging scratch files
+*.log
+*.tmp
+*.bak
+*.user
+*.suo
+.vs/
+.tools/
+
+# Test-generated compiled mods are outside this repository under ../../CompiledMods
+
+# Private recovery audit kept outside versioned product sources
+/recovery/
+
+# Internal development notes and test evidence stay outside the public tree
+/API.md
+/待办.md
+/devkit/README.md
+/docs/evidence/
+/docs/*-test-*.md
+/docs/symbol-facade-draft.md

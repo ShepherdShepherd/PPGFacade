@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>PPGNativeRuntime</AssemblyName>
+    <RootNamespace>PPGNativeRuntime</RootNamespace>
+    <Version>0.1.0-beta.1</Version>
+    <Product>PPGFacade Runtime</Product>
+    <AssemblyTitle>PPGFacade Runtime</AssemblyTitle>
+    <Company>PPGFacade</Company>
+    <Description>PPGFacade native runtime for People Playground mods.</Description>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <DefineConstants Condition="'$(Legacy127)'=='true'">$(DefineConstants);LEGACY127</DefineConstants>
+    <DefineConstants Condition="'$(Configuration)'=='Debug' and '$(EnableSteamBypass)'=='true'">$(DefineConstants);DEBUG_STEAM_BYPASS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Legacy127)'=='true'">
+    <Compile Remove="NativeModsPanel.cs;NativeUiAdapter.cs" />
+  </ItemGroup>
+  <PropertyGroup>
+    <Managed>$(GameRoot)\People Playground_Data\Managed</Managed>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="UnityEngine"><HintPath>$(Managed)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Managed)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(Managed)\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(Managed)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(Managed)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(Managed)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(Managed)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(Managed)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(Managed)\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ModModels"><HintPath>$(Managed)\ModModels.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="WatsonTcp"><HintPath>$(Managed)\WatsonTcp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(MSBuildThisFileDirectory)..\..\vendor\HarmonyX\0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

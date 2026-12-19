@@ -1,0 +1,13 @@
+{
+  "Hostname": "127.0.0.1",
+  "Port": 32513,
+  "ShutdownWhenGameNotFound": true,
+  "MaxCompilationSeconds": 25,
+  "MaxMessageBytes": 1048576,
+  "MaxSourceFiles": 64,
+  "MaxSourceBytes": 8388608,
+  "MaxSingleSourceBytes": 2097152,
+  "MaxOutputBytes": 8388608,
+  "VerifyFileHashes": true,
+  "MaxParallelCompilations": 4
+}

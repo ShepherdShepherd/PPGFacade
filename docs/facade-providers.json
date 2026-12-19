@@ -1,0 +1,496 @@
+﻿{
+  "schema": "ppg-facade-provider-inventory-v2",
+  "providers": [
+    {
+      "id": "facade.legacy-modification-type",
+      "type": "facade",
+      "providedType": "Modification",
+      "provides": [
+        {
+          "kind": "type",
+          "symbol": "Modification",
+          "canonical": "T:Modification"
+        },
+        {
+          "kind": "method",
+          "symbol": "Modification..ctor() : System.Void",
+          "canonical": "M:Modification..ctor() : System.Void"
+        },
+        {
+          "kind": "field",
+          "symbol": "Modification.OriginalItem : SpawnableAsset",
+          "canonical": "F:Modification.OriginalItem : SpawnableAsset"
+        },
+        {
+          "kind": "field",
+          "symbol": "Modification.NameOverride : string",
+          "canonical": "F:Modification.NameOverride : string"
+        },
+        {
+          "kind": "field",
+          "symbol": "Modification.DescriptionOverride : string",
+          "canonical": "F:Modification.DescriptionOverride : string"
+        },
+        {
+          "kind": "field",
+          "symbol": "Modification.NameToOrderByOverride : string",
+          "canonical": "F:Modification.NameToOrderByOverride : string"
+        },
+        {
+          "kind": "field",
+          "symbol": "Modification.CategoryOverride : Category",
+          "canonical": "F:Modification.CategoryOverride : Category"
+        },
+        {
+          "kind": "field",
+          "symbol": "Modification.ThumbnailOverride : UnityEngine.Sprite",
+          "canonical": "F:Modification.ThumbnailOverride : UnityEngine.Sprite"
+        },
+        {
+          "kind": "field",
+          "symbol": "Modification.InstantiateOverride : InstantiateOverride",
+          "canonical": "F:Modification.InstantiateOverride : InstantiateOverride"
+        },
+        {
+          "kind": "field",
+          "symbol": "Modification.BeforeSpawn : System.Action\u003CUnityEngine.GameObject\u003E",
+          "canonical": "F:Modification.BeforeSpawn : System.Action\u003CUnityEngine.GameObject\u003E"
+        },
+        {
+          "kind": "field",
+          "symbol": "Modification.AfterSpawn : System.Action\u003CUnityEngine.GameObject\u003E",
+          "canonical": "F:Modification.AfterSpawn : System.Action\u003CUnityEngine.GameObject\u003E"
+        }
+      ],
+      "targetClass": "SpawnableModification",
+      "targetMethods": [],
+      "targetFields": [
+        "OriginalItem",
+        "NameOverride",
+        "DescriptionOverride",
+        "NameToOrderByOverride",
+        "CategoryOverride",
+        "ThumbnailOverride",
+        "InstantiateOverride",
+        "BeforeSpawn",
+        "AfterSpawn"
+      ],
+      "targetProperties": [],
+      "requires": [
+        {
+          "kind": "type",
+          "symbol": "SpawnableModification",
+          "canonical": "T:SpawnableModification"
+        },
+        {
+          "kind": "field",
+          "symbol": "SpawnableModification.OriginalItem",
+          "canonical": "F:SpawnableModification.OriginalItem"
+        },
+        {
+          "kind": "field",
+          "symbol": "SpawnableModification.NameOverride",
+          "canonical": "F:SpawnableModification.NameOverride"
+        },
+        {
+          "kind": "field",
+          "symbol": "SpawnableModification.DescriptionOverride",
+          "canonical": "F:SpawnableModification.DescriptionOverride"
+        },
+        {
+          "kind": "field",
+          "symbol": "SpawnableModification.NameToOrderByOverride",
+          "canonical": "F:SpawnableModification.NameToOrderByOverride"
+        },
+        {
+          "kind": "field",
+          "symbol": "SpawnableModification.CategoryOverride",
+          "canonical": "F:SpawnableModification.CategoryOverride"
+        },
+        {
+          "kind": "field",
+          "symbol": "SpawnableModification.ThumbnailOverride",
+          "canonical": "F:SpawnableModification.ThumbnailOverride"
+        },
+        {
+          "kind": "field",
+          "symbol": "SpawnableModification.InstantiateOverride",
+          "canonical": "F:SpawnableModification.InstantiateOverride"
+        },
+        {
+          "kind": "field",
+          "symbol": "SpawnableModification.BeforeSpawn",
+          "canonical": "F:SpawnableModification.BeforeSpawn"
+        },
+        {
+          "kind": "field",
+          "symbol": "SpawnableModification.AfterSpawn",
+          "canonical": "F:SpawnableModification.AfterSpawn"
+        }
+      ],
+      "binds": [],
+      "description": "copies the legacy fields into the current native registration payload"
+    },
+    {
+      "id": "bridge.catalog-perform-mod",
+      "type": "member-bridge",
+      "providedType": "PPGModCompiler.Api.ModdingCompat",
+      "provides": [
+        {
+          "kind": "namespace",
+          "symbol": "PPGModCompiler.Api",
+          "canonical": "N:PPGModCompiler.Api"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGModCompiler.Api.NativeAccess",
+          "canonical": "T:PPGModCompiler.Api.NativeAccess"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGModCompiler.Api.ModdingCompat",
+          "canonical": "T:PPGModCompiler.Api.ModdingCompat"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGModCompiler.Api.SafeFiles",
+          "canonical": "T:PPGModCompiler.Api.SafeFiles"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGModCompiler.Api.Safety",
+          "canonical": "T:PPGModCompiler.Api.Safety"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformMod(SpawnableAsset, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformMod(SpawnableAsset, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformMod(System.String, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformMod(System.String, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(SpawnableAsset, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(SpawnableAsset, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(System.String, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(System.String, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(SpawnableAsset, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(SpawnableAsset, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(System.String, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(System.String, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "CatalogBehaviour.PerformMod(SpawnableAsset, UnityEngine.GameObject) : void",
+          "canonical": "M:CatalogBehaviour.PerformMod(SpawnableAsset, UnityEngine.GameObject) : void"
+        },
+        {
+          "kind": "method",
+          "symbol": "CatalogBehaviour.PerformMod(string, UnityEngine.GameObject) : void",
+          "canonical": "M:CatalogBehaviour.PerformMod(string, UnityEngine.GameObject) : void"
+        },
+        {
+          "kind": "method",
+          "symbol": "CatalogBehaviour.PerformAfterSpawn(SpawnableAsset, UnityEngine.GameObject) : void",
+          "canonical": "M:CatalogBehaviour.PerformAfterSpawn(SpawnableAsset, UnityEngine.GameObject) : void"
+        },
+        {
+          "kind": "method",
+          "symbol": "CatalogBehaviour.PerformAfterSpawn(string, UnityEngine.GameObject) : void",
+          "canonical": "M:CatalogBehaviour.PerformAfterSpawn(string, UnityEngine.GameObject) : void"
+        },
+        {
+          "kind": "method",
+          "symbol": "CatalogBehaviour.PerformBeforeSpawn(SpawnableAsset, UnityEngine.GameObject) : void",
+          "canonical": "M:CatalogBehaviour.PerformBeforeSpawn(SpawnableAsset, UnityEngine.GameObject) : void"
+        },
+        {
+          "kind": "method",
+          "symbol": "CatalogBehaviour.PerformBeforeSpawn(string, UnityEngine.GameObject) : void",
+          "canonical": "M:CatalogBehaviour.PerformBeforeSpawn(string, UnityEngine.GameObject) : void"
+        }
+      ],
+      "targetClass": "CatalogBehaviour",
+      "targetMethods": [],
+      "targetFields": [
+        "Main",
+        "beforeSpawnByAsset",
+        "afterSpawnByAsset"
+      ],
+      "targetProperties": [],
+      "requires": [
+        {
+          "kind": "type",
+          "symbol": "CatalogBehaviour",
+          "canonical": "T:CatalogBehaviour"
+        },
+        {
+          "kind": "field",
+          "symbol": "CatalogBehaviour.Main",
+          "canonical": "F:CatalogBehaviour.Main"
+        },
+        {
+          "kind": "field",
+          "symbol": "CatalogBehaviour.beforeSpawnByAsset",
+          "canonical": "F:CatalogBehaviour.beforeSpawnByAsset"
+        },
+        {
+          "kind": "field",
+          "symbol": "CatalogBehaviour.afterSpawnByAsset",
+          "canonical": "F:CatalogBehaviour.afterSpawnByAsset"
+        },
+        {
+          "kind": "method",
+          "symbol": "ModAPI.FindSpawnable(System.String) : SpawnableAsset",
+          "canonical": "M:ModAPI.FindSpawnable(System.String) : SpawnableAsset"
+        }
+      ],
+      "binds": [
+        {
+          "target": "M:CatalogBehaviour.PerformMod(SpawnableAsset, UnityEngine.GameObject) : void",
+          "adapter": "M:PPGModCompiler.Api.ModdingCompat.PerformMod(SpawnableAsset, UnityEngine.GameObject) : void",
+          "shape": "StaticMethod"
+        },
+        {
+          "target": "M:CatalogBehaviour.PerformMod(string, UnityEngine.GameObject) : void",
+          "adapter": "M:PPGModCompiler.Api.ModdingCompat.PerformMod(string, UnityEngine.GameObject) : void",
+          "shape": "StaticMethod"
+        },
+        {
+          "target": "M:CatalogBehaviour.PerformAfterSpawn(SpawnableAsset, UnityEngine.GameObject) : void",
+          "adapter": "M:PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(SpawnableAsset, UnityEngine.GameObject) : void",
+          "shape": "StaticMethod"
+        },
+        {
+          "target": "M:CatalogBehaviour.PerformAfterSpawn(string, UnityEngine.GameObject) : void",
+          "adapter": "M:PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(string, UnityEngine.GameObject) : void",
+          "shape": "StaticMethod"
+        },
+        {
+          "target": "M:CatalogBehaviour.PerformBeforeSpawn(SpawnableAsset, UnityEngine.GameObject) : void",
+          "adapter": "M:PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(SpawnableAsset, UnityEngine.GameObject) : void",
+          "shape": "StaticMethod"
+        },
+        {
+          "target": "M:CatalogBehaviour.PerformBeforeSpawn(string, UnityEngine.GameObject) : void",
+          "adapter": "M:PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(string, UnityEngine.GameObject) : void",
+          "shape": "StaticMethod"
+        }
+      ],
+      "description": "invokes callbacks through the current catalog before/after spawn maps"
+    },
+    {
+      "id": "bridge.legacy-loader-compile",
+      "type": "member-bridge",
+      "providedType": "LegacyBackgroundItemLoaderCompat",
+      "provides": [
+        {
+          "kind": "namespace",
+          "symbol": "PPGModCompiler.Api",
+          "canonical": "N:PPGModCompiler.Api"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGModCompiler.Api.NativeAccess",
+          "canonical": "T:PPGModCompiler.Api.NativeAccess"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGModCompiler.Api.ModdingCompat",
+          "canonical": "T:PPGModCompiler.Api.ModdingCompat"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGModCompiler.Api.SafeFiles",
+          "canonical": "T:PPGModCompiler.Api.SafeFiles"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGModCompiler.Api.Safety",
+          "canonical": "T:PPGModCompiler.Api.Safety"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformMod(SpawnableAsset, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformMod(SpawnableAsset, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformMod(System.String, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformMod(System.String, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(SpawnableAsset, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(SpawnableAsset, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(System.String, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(System.String, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(SpawnableAsset, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(SpawnableAsset, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(System.String, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(System.String, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "type",
+          "symbol": "LegacyBackgroundItemLoaderCompat",
+          "canonical": "T:LegacyBackgroundItemLoaderCompat"
+        },
+        {
+          "kind": "method",
+          "symbol": "LegacyBackgroundItemLoaderCompat.CompileMod(BackgroundItemLoader, ModMetaData) : Task\u003C(ModCompilationResult, ModScript)\u003E",
+          "canonical": "M:LegacyBackgroundItemLoaderCompat.CompileMod(BackgroundItemLoader, ModMetaData) : Task\u003C(ModCompilationResult, ModScript)\u003E"
+        },
+        {
+          "kind": "method",
+          "symbol": "LegacyBackgroundItemLoaderCompat.ProcessModCompilationResult(BackgroundItemLoader, (ModCompilationResult, ModScript), ModMetaData) : System.Void",
+          "canonical": "M:LegacyBackgroundItemLoaderCompat.ProcessModCompilationResult(BackgroundItemLoader, (ModCompilationResult, ModScript), ModMetaData) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "BackgroundItemLoader.CompileMod(ModMetaData) : Task\u003C(ModCompilationResult, ModScript)\u003E",
+          "canonical": "M:BackgroundItemLoader.CompileMod(ModMetaData) : Task\u003C(ModCompilationResult, ModScript)\u003E"
+        },
+        {
+          "kind": "method",
+          "symbol": "BackgroundItemLoader.ProcessModCompilationResult((ModCompilationResult, ModScript), ModMetaData) : void",
+          "canonical": "M:BackgroundItemLoader.ProcessModCompilationResult((ModCompilationResult, ModScript), ModMetaData) : void"
+        }
+      ],
+      "targetClass": "BackgroundItemLoader",
+      "targetMethods": [],
+      "targetFields": [],
+      "targetProperties": [],
+      "requires": [
+        {
+          "kind": "type",
+          "symbol": "BackgroundItemLoader",
+          "canonical": "T:BackgroundItemLoader"
+        },
+        {
+          "kind": "type",
+          "symbol": "ModAPI",
+          "canonical": "T:ModAPI"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGNativeRuntime.CompatRuntimeApi.CompileMod(BackgroundItemLoader, ModMetaData) : Task\u003C(ModCompilationResult, ModScript)\u003E",
+          "canonical": "M:PPGNativeRuntime.CompatRuntimeApi.CompileMod(BackgroundItemLoader, ModMetaData) : Task\u003C(ModCompilationResult, ModScript)\u003E"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGNativeRuntime.CompatRuntimeApi.ProcessModCompilationResult(BackgroundItemLoader, (ModCompilationResult, ModScript), ModMetaData) : System.Void",
+          "canonical": "M:PPGNativeRuntime.CompatRuntimeApi.ProcessModCompilationResult(BackgroundItemLoader, (ModCompilationResult, ModScript), ModMetaData) : System.Void"
+        }
+      ],
+      "binds": [
+        {
+          "target": "M:BackgroundItemLoader.CompileMod(ModMetaData) : Task\u003C(ModCompilationResult, ModScript)\u003E",
+          "adapter": "M:LegacyBackgroundItemLoaderCompat.CompileMod(BackgroundItemLoader, ModMetaData) : Task\u003C(ModCompilationResult, ModScript)\u003E",
+          "shape": "ExtensionMethod"
+        },
+        {
+          "target": "M:BackgroundItemLoader.ProcessModCompilationResult((ModCompilationResult, ModScript), ModMetaData) : void",
+          "adapter": "M:LegacyBackgroundItemLoaderCompat.ProcessModCompilationResult(BackgroundItemLoader, (ModCompilationResult, ModScript), ModMetaData) : void",
+          "shape": "ExtensionMethod"
+        }
+      ],
+      "description": "forwards removed loader compilation calls into our compiler runtime"
+    },
+    {
+      "id": "facade.compiler-support-helpers",
+      "type": "helper",
+      "providedType": "PPGModCompiler.Api",
+      "provides": [
+        {
+          "kind": "namespace",
+          "symbol": "PPGModCompiler.Api",
+          "canonical": "N:PPGModCompiler.Api"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGModCompiler.Api.NativeAccess",
+          "canonical": "T:PPGModCompiler.Api.NativeAccess"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGModCompiler.Api.ModdingCompat",
+          "canonical": "T:PPGModCompiler.Api.ModdingCompat"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGModCompiler.Api.SafeFiles",
+          "canonical": "T:PPGModCompiler.Api.SafeFiles"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGModCompiler.Api.Safety",
+          "canonical": "T:PPGModCompiler.Api.Safety"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformMod(SpawnableAsset, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformMod(SpawnableAsset, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformMod(System.String, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformMod(System.String, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(SpawnableAsset, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(SpawnableAsset, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(System.String, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformAfterSpawn(System.String, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(SpawnableAsset, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(SpawnableAsset, UnityEngine.GameObject) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(System.String, UnityEngine.GameObject) : System.Void",
+          "canonical": "M:PPGModCompiler.Api.ModdingCompat.PerformBeforeSpawn(System.String, UnityEngine.GameObject) : System.Void"
+        }
+      ],
+      "targetClass": null,
+      "targetMethods": [],
+      "targetFields": [],
+      "targetProperties": [],
+      "requires": [
+        {
+          "kind": "type",
+          "symbol": "ModAPI",
+          "canonical": "T:ModAPI"
+        }
+      ],
+      "binds": [],
+      "description": "supplies compiler-owned helper APIs explicitly referenced by a mod"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "RejectShadyCode": true,
+  "MaxParallelCompilations": 4,
+  "ControlPort": 32514
+}
