@@ -37,6 +37,14 @@ namespace PPGNativeRuntime
             var warning = GameReflection.FindType("SteamWarningDialog");
             var warningUpdate = warning == null ? null : AccessTools.Method(warning, "Update");
             if (warningUpdate != null) PatchCompat(warningUpdate, nameof(NativeUiHooks.StartRuntime));
+            var settingsGenerator = GameReflection.FindType("SettingsGeneratorBehaviour");
+            var generateSettings = settingsGenerator == null ? null : AccessTools.Method(settingsGenerator, "Generate");
+            if (generateSettings != null) PatchCompat(generateSettings, nameof(NativeUiHooks.SettingsGenerated));
+            else RuntimeLog.Write("settings hook unavailable: SettingsGeneratorBehaviour.Generate");
+            var preferenceManager = GameReflection.FindType("UserPreferenceManager");
+            var loadPreferences = preferenceManager == null ? null : AccessTools.Method(preferenceManager, "Load");
+            if (loadPreferences != null) PatchCompat(loadPreferences, nameof(NativeUiHooks.PreferencesLoaded));
+            else RuntimeLog.Write("settings refresh hook unavailable: UserPreferenceManager.Load");
 #if DEBUG_STEAM_BYPASS
             SteamBypassDebug.Install(_harmony);
 #endif
@@ -99,6 +107,30 @@ namespace PPGNativeRuntime
         {
             ModRuntime.EnsureStarted();
             ModRuntime.OnNativeCatalogPopulated();
+        }
+
+        public static void SettingsGenerated(SettingsGeneratorBehaviour __instance)
+        {
+            try
+            {
+                ShadyCodeSettingsUi.Inject(__instance);
+            }
+            catch (Exception ex)
+            {
+                RuntimeLog.Write("settings UI injection failed: " + ex);
+            }
+        }
+
+        public static void PreferencesLoaded()
+        {
+            try
+            {
+                ShadyCodeSettingsUi.RefreshAfterPreferencesLoaded();
+            }
+            catch (Exception ex)
+            {
+                RuntimeLog.Write("settings UI refresh failed: " + ex);
+            }
         }
     }
 }

@@ -209,5 +209,32 @@ namespace PPGNativeRuntime
             catch { }
             return 4;
         }
+
+        internal static bool TryPersistRejectShadyCode(bool enabled)
+        {
+            var path = Path.Combine(ModRuntime.GameRoot, "ppgModCompiler", "runtime.json");
+            var temporary = path + ".tmp-" + Guid.NewGuid().ToString("N");
+            try
+            {
+                var settings = File.Exists(path) ? JObject.Parse(File.ReadAllText(path)) : new JObject();
+                settings["RejectShadyCode"] = enabled;
+                File.WriteAllText(temporary, settings.ToString(Formatting.Indented), new UTF8Encoding(false));
+                File.Copy(temporary, path, true);
+                RuntimeLog.Write("settings UI saved RejectShadyCode=" + (enabled ? "true" : "false") + " (applies after restart)");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                RuntimeLog.Write("settings UI failed to persist RejectShadyCode: " + ex.Message);
+                return false;
+            }
+            finally
+            {
+                try { if (File.Exists(temporary)) File.Delete(temporary); } catch { }
+            }
+        }
+
+        internal static bool ReadConfiguredRejectShadyCode() =>
+            ReadRejectShadyCode(Path.Combine(ModRuntime.GameRoot, "ppgModCompiler", "runtime.json"));
     }
 }

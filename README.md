@@ -30,6 +30,8 @@ The core is a symbol-driven supply-and-demand system rather than a version switc
 3. Launch the game normally and open its native Mods page. PPGFacade compiles each mod and shows whether it is `ACTIVE`, `INACTIVE`, `COMPILING`, `ERROR`, or `SUSPECT`.
 4. If a mod is marked suspicious, use the original Trust prompt to review and accept or decline it. `Continue` saves trust for that effective content; a trusted mod still needs `Enable` before it runs.
 
+PPGFacade also restores the native **Reject suspicious mods (PPGFacade)** row on the General settings page for newer game builds that removed it. The switch controls PPGFacade's compiler policy, is saved to `ppgModCompiler\runtime.json`, and takes effect after restarting the game. The older 1.27 build already has the original row; there it is reused and kept in sync instead of adding a duplicate.
+
 For mod development, use `FacadeMods\dev\<mod>\` instead. Changes are recompiled and hot-reloaded automatically. `F10` opens the PPGFacade console and `F11` reloads the most recently selected mod.
 
 > **Why another mod folder?** Facade Mods is owned entirely by PPGFacade. It does not scan or share the stock `Mods\` directory, so the original loader and PPGFacade never compile or run the same folder twice. Earlier development builds used `PPGNativeMods`; move those folders to `FacadeMods` if upgrading locally.
@@ -109,7 +111,7 @@ Providers are therefore data, not version labels. Each one declares what it supp
 
 Compilation cache keys include the mod source and referenced DLLs, compile-relevant manifest fields, runtime settings, toolchain binaries, target API hash, and the selected adapter identity. Trust binds the exact mod content to the current toolchain and target API. Updating the game or changing how a mod is compiled invalidates old trust rather than reusing it silently.
 
-Safety checks run in the worker before suspicious code is emitted or executed. The default is `RejectShadyCode=true`; findings can flag legitimate reflection too, so they are warnings rather than a malware verdict. **Trust is not a sandbox.** Mods run as native C# with the current user's rights.
+Safety checks run in the worker before suspicious code is emitted or executed. The default is `RejectShadyCode=true`, changeable from the **Reject suspicious mods (PPGFacade)** setting; findings can flag legitimate reflection too, so they are warnings rather than a malware verdict. **Trust is not a sandbox.** Mods run as native C# with the current user's rights.
 
 ### Verified scope
 

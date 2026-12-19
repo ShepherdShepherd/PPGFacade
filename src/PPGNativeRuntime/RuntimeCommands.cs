@@ -84,6 +84,8 @@ namespace PPGNativeRuntime
                     return ConsoleTail(args);
                 case "ui.click":
                     return ClickUi(args);
+                case "settings.reject-shady":
+                    return RejectShadySetting(args);
                 default:
                     throw new CommandException("Unknown command '" + command + "'. Run help for the command list.");
             }
@@ -115,6 +117,7 @@ namespace PPGNativeRuntime
                     ["objects.find"] = "args: {type} - find active Unity objects/components and register ids for call.",
                     ["console.tail"] = "args: {lines?} - recent runtime log lines."
                     ,["ui.click"] = "args: {text} - invoke the active Unity Button labelled with this text."
+                    ,["settings.reject-shady"] = "args: {enabled?} - inspect or invoke the native Reject suspicious mods choice."
                 }
             });
         }
@@ -238,6 +241,19 @@ namespace PPGNativeRuntime
                 return new JObject { ["clicked"] = expected, ["object"] = button.name };
             }
             throw new CommandException("No active button labelled '" + expected + "'.");
+        }
+
+        private JObject RejectShadySetting(JObject args)
+        {
+            var requested = args.Value<bool?>("enabled");
+            if (requested.HasValue && !ShadyCodeSettingsUi.TrySelect(requested.Value))
+                throw new CommandException("The native Reject suspicious mods choice is not available. Open Settings first.");
+            return new JObject
+            {
+                ["nativePreference"] = UserPreferenceManager.Current.RejectShadyCode,
+                ["configuredForNextStart"] = CompilerClient.ReadConfiguredRejectShadyCode(),
+                ["activeCompilerPolicy"] = CompilerClient.RejectShadyCodeEnabled
+            };
         }
 
         private JObject SpawnCatalogItem(JObject args)
