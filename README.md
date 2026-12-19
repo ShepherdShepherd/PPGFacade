@@ -38,7 +38,7 @@ For mod development, use `FacadeMods\dev\<mod>\` instead. Changes are recompiled
 
 ## Installation
 
-Build output in this workspace: [**PPGFacade-Setup-0.1.0-beta.1.exe**](dist/installer/PPGFacade-Setup-0.1.0-beta.1.exe).
+[**Download PPGFacade-Setup-0.1.0-beta.1.exe**](https://github.com/ShepherdShepherd/PPGFacade/releases/download/v0.1.0-beta.1/PPGFacade-Setup-0.1.0-beta.1.exe) · [Release notes](https://github.com/ShepherdShepherd/PPGFacade/releases/tag/v0.1.0-beta.1) · [SHA-256 checksum](https://github.com/ShepherdShepherd/PPGFacade/releases/download/v0.1.0-beta.1/SHA256SUMS.txt).
 
 **Requirements:** Windows 10/11 x64 and People Playground. End users do not need to install .NET or Roslyn separately.
 
