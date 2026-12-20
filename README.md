@@ -62,13 +62,15 @@ It does not patch `People Playground.exe` or managed game assemblies. The intern
 
 ### Build from source
 
+Prerequisites: Windows 10/11 x64, the .NET 10 SDK, and (unless using `-SkipInstaller`) Inno Setup 7. The build looks for `tools\InnoSetup7\ISCC.exe`, then a standard Inno Setup 7 installation or `ISCC.exe` on `PATH`.
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -SkipInstaller
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -GameRoot "C:\Path\To\People Playground"
+.\build.cmd
+.\build.cmd -SkipInstaller
+.\build.cmd -GameRoot "C:\Path\To\People Playground"
 ```
 
-The build uses the .NET 10 SDK and the repository's Inno Setup tooling to produce `dist\ppgModCompiler` and `dist\installer`.
+`build.cmd` only launches `build.ps1` with a process-scoped execution-policy bypass, so it works from PowerShell or Command Prompt without changing machine policy. A release build writes only to `dist\ppgModCompiler` and `dist\installer`; it never edits the game installation or local version copies. For runtime development, `-DeployVersions` explicitly syncs the payload into the sibling `versions` test copies and exits before modifying a running one.
 
 ## System Deep Dive
 

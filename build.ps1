@@ -3,6 +3,7 @@ param(
     [string]$GameRoot = 'C:\Program Files (x86)\Steam\steamapps\common\People Playground',
     [switch]$EnableSteamBypass,
     [switch]$SkipVersionDeploy,
+    [switch]$DeployVersions,
     [switch]$SkipInstaller
 )
 
@@ -11,7 +12,8 @@ if ($EnableSteamBypass -and $Configuration -ne 'Debug') {
     throw 'EnableSteamBypass is debug-only; use -Configuration Debug as well.'
 }
 $steamBypassProperty = 'EnableSteamBypass=' + $(if ($EnableSteamBypass) { 'true' } else { 'false' })
-$sourceRoot = $PSScriptRoot
+$sourceRoot = (Resolve-Path -LiteralPath $PSScriptRoot).Path
+$publishVersions = $DeployVersions -and -not $SkipVersionDeploy
 $dist = Join-Path $sourceRoot 'dist\ppgModCompiler'
 if (-not (Test-Path -LiteralPath (Join-Path $GameRoot 'People Playground.exe'))) {
     throw "GameRoot does not contain People Playground.exe: $GameRoot"
@@ -19,8 +21,31 @@ if (-not (Test-Path -LiteralPath (Join-Path $GameRoot 'People Playground.exe')))
 $GameRoot = (Get-Item -LiteralPath $GameRoot).FullName
 $env:GameRoot = $GameRoot
 
-if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
-    throw 'The .NET 10 SDK is required to build the compiler.'
+$dotnet = Get-Command dotnet.exe -ErrorAction SilentlyContinue
+if (-not $dotnet) {
+    throw 'The .NET 10 SDK is required to build. Install it from https://dotnet.microsoft.com/download/dotnet/10.0 and reopen the terminal.'
+}
+$sdkLines = @(& $dotnet.Source --list-sdks)
+if ($LASTEXITCODE -ne 0 -or -not ($sdkLines | Where-Object { $_ -match '^10\.' })) {
+    throw "The .NET 10 SDK is required. Installed SDKs: $($sdkLines -join ', ')"
+}
+
+$iscc = $null
+if (-not $SkipInstaller) {
+    $iscc = Join-Path $sourceRoot 'tools\InnoSetup7\ISCC.exe'
+    if (-not (Test-Path -LiteralPath $iscc)) {
+        $iscc = @(
+            (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 7\ISCC.exe'),
+            (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 7\ISCC.exe')
+        ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+    }
+    if (-not $iscc) {
+        $onPath = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+        $iscc = if ($onPath) { $onPath.Source } else { $null }
+    }
+    if (-not $iscc) {
+        throw 'Inno Setup 7 was not found (tools\InnoSetup7 or installed). Install Inno Setup 7 from https://jrsoftware.org/isdl.php, or rerun with -SkipInstaller to build only the application payload.'
+    }
 }
 
 Write-Host 'Publishing the compiler service...'
@@ -51,10 +76,14 @@ foreach ($library in @('0Harmony.dll', 'MonoMod.RuntimeDetour.dll', 'MonoMod.Uti
 $versionsRoot = Join-Path (Split-Path -Parent $sourceRoot) 'versions'
 $targets = @()
 $capabilities = @{}
-if (Test-Path -LiteralPath $versionsRoot) {
+if ($publishVersions -and -not (Test-Path -LiteralPath $versionsRoot)) {
+    throw "Versions directory not found for -DeployVersions: $versionsRoot"
+}
+if ($publishVersions) {
     $targets = @(Get-ChildItem -LiteralPath $versionsRoot -Directory | Where-Object {
         Test-Path -LiteralPath (Join-Path $_.FullName 'People Playground.exe')
     } | Sort-Object Name)
+    if ($targets.Count -eq 0) { throw "No People Playground version roots found under $versionsRoot" }
     foreach ($target in $targets) {
         $assembly = Join-Path $target.FullName 'People Playground_Data\Managed\Assembly-CSharp.dll'
         $profileDirectory = Join-Path $target.FullName 'FacadeMods'
@@ -114,19 +143,12 @@ $size = (Get-ChildItem -LiteralPath $dist -Recurse -File | Measure-Object Length
 Write-Host ('Application payload: {0:N1} MB' -f ($size / 1MB))
 
 if (-not $SkipInstaller) {
-    $iscc = Join-Path $sourceRoot 'tools\InnoSetup7\ISCC.exe'
-    if (-not (Test-Path -LiteralPath $iscc)) { throw 'Inno Setup 7 compiler not found under tools\InnoSetup7.' }
-$iss = Join-Path $sourceRoot 'installer\PPGFacade.iss'
+    $iss = Join-Path $sourceRoot 'installer\PPGFacade.iss'
     & $iscc $iss
     if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
 }
 
-if (-not $SkipVersionDeploy) {
-    if (-not (Test-Path -LiteralPath $versionsRoot)) { throw "Versions directory not found: $versionsRoot" }
-    $targets = @(Get-ChildItem -LiteralPath $versionsRoot -Directory | Where-Object {
-        Test-Path -LiteralPath (Join-Path $_.FullName 'People Playground.exe')
-    } | Sort-Object Name)
-    if ($targets.Count -eq 0) { throw "No People Playground version roots found under $versionsRoot" }
+if ($publishVersions) {
     foreach ($target in $targets) {
         $running = @(Get-CimInstance Win32_Process | Where-Object {
             $_.ExecutablePath -and $_.ExecutablePath.StartsWith($target.FullName + '\', [StringComparison]::OrdinalIgnoreCase) -and
@@ -161,4 +183,6 @@ if (-not $SkipVersionDeploy) {
         }
         Write-Host "Synchronized compiler and native runtime -> $($target.FullName)"
     }
+} else {
+    Write-Host 'Release payload ready; version copies were not modified. Pass -DeployVersions during local runtime development.'
 }
