@@ -14,7 +14,7 @@ internal static class Program
 
         if (args.Length == 1 && args[0] == "--version")
         {
-            Console.WriteLine("PPGFacade 0.1.0-beta.1");
+            Console.WriteLine("PPGFacade 0.1.0-beta.2");
             return 0;
         }
 

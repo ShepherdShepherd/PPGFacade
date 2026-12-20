@@ -22,7 +22,7 @@ The core is a symbol-driven supply-and-demand system rather than a version switc
 
 ## Usage
 
-1. Run the installer and choose the People Playground folder containing `People Playground.exe`.
+1. Run the installer. When it asks who the installation is for, choose **all users** (Windows will request administrator approval) or **only me** (no elevation; use this when your account can write to the game folder). Then choose the People Playground folder containing `People Playground.exe`.
 2. Put legacy C# mods in the separate **Facade Mods** folder, not the game's original `Mods` folder:
    ```text
    <game root>\FacadeMods\<mod>\mod.json
@@ -38,14 +38,25 @@ For mod development, use `FacadeMods\dev\<mod>\` instead. Changes are recompiled
 
 ## Installation
 
-[**Download PPGFacade-Setup-0.1.0-beta.1.exe**](https://github.com/ShepherdShepherd/PPGFacade/releases/download/v0.1.0-beta.1/PPGFacade-Setup-0.1.0-beta.1.exe) · [Release notes](https://github.com/ShepherdShepherd/PPGFacade/releases/tag/v0.1.0-beta.1) · [SHA-256 checksum](https://github.com/ShepherdShepherd/PPGFacade/releases/download/v0.1.0-beta.1/SHA256SUMS.txt).
+[**Download PPGFacade-Setup-0.1.0-beta.2.exe**](https://github.com/ShepherdShepherd/PPGFacade/releases/download/v0.1.0-beta.2/PPGFacade-Setup-0.1.0-beta.2.exe) · [Release notes](https://github.com/ShepherdShepherd/PPGFacade/releases/tag/v0.1.0-beta.2) · [SHA-256 checksum](https://github.com/ShepherdShepherd/PPGFacade/releases/download/v0.1.0-beta.2/SHA256SUMS.txt).
 
 **Requirements:** Windows 10/11 x64 and People Playground. End users do not need to install .NET or Roslyn separately.
 
-Run the installer and select the game root. For unattended installation:
+The installer offers the standard two-mode choice before copying files:
+
+- **All users** runs in administrative install mode and requests elevation through Windows UAC. This is the reliable choice when People Playground is under `Program Files` or another protected folder.
+- **Only me** runs without elevation in the current user's context. It works only when your Windows account can write to the selected game folder.
+
+Choose the mode that matches your permissions; both copy PPGFacade into the same selected game folder.
+
+For unattended installation, choose the mode explicitly:
 
 ```powershell
-.\PPGFacade-Setup-0.1.0-beta.1.exe /VERYSILENT /GAMEFOLDER="C:\Path\To\People Playground"
+# Install for all users: Windows requests administrator approval when needed.
+.\PPGFacade-Setup-0.1.0-beta.2.exe /VERYSILENT /ALLUSERS /GAMEFOLDER="C:\Path\To\People Playground"
+
+# Install only for the current user: no elevation; the game folder must be writable.
+.\PPGFacade-Setup-0.1.0-beta.2.exe /VERYSILENT /CURRENTUSER /GAMEFOLDER="C:\Path\To\People Playground"
 ```
 
 The installer adds:

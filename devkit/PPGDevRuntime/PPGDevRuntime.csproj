@@ -6,7 +6,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>PPGDevRuntime</AssemblyName>
     <RootNamespace>PPGDevRuntime</RootNamespace>
-    <Version>0.1.0-beta.1</Version>
+    <Version>0.1.0-beta.2</Version>
     <Product>PPGFacade Developer Runtime</Product>
     <Description>Developer console and runtime reload bridge for PPGFacade.</Description>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>

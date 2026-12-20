@@ -1,5 +1,5 @@
 #define MyAppName "PPGFacade"
-#define MyAppVersion "0.1.0-beta.1"
+#define MyAppVersion "0.1.0-beta.2"
 #define MyAppPublisher "PPGFacade"
 #define MyAppExeName "PPGModCompiler.exe"
 
@@ -15,6 +15,7 @@ DisableProgramGroupPage=yes
 DisableWelcomePage=no
 DisableReadyPage=no
 PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=dialog commandline
 OutputDir=..\dist\installer
 OutputBaseFilename=PPGFacade-Setup-{#MyAppVersion}
 Compression=lzma2/max
@@ -30,7 +31,7 @@ UninstallDisplayName={#MyAppName} {#MyAppVersion}
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Uninstallable=no
 CreateUninstallRegKey=no
-VersionInfoVersion=0.1.0.0
+VersionInfoVersion=0.1.0.2
 VersionInfoProductName={#MyAppName}
 VersionInfoDescription={#MyAppName} Setup
 VersionInfoCompany={#MyAppPublisher}

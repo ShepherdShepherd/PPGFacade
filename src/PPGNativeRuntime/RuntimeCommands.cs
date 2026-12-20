@@ -32,7 +32,7 @@ namespace PPGNativeRuntime
                     {
                         ["pong"] = true,
                 ["runtime"] = "PPGFacade Runtime",
-                ["version"] = "0.1.0-beta.1",
+                ["version"] = "0.1.0-beta.2",
                         ["unity"] = Application.unityVersion,
                         ["frame"] = Time.frameCount,
                         ["mainThread"] = Thread.CurrentThread.ManagedThreadId,

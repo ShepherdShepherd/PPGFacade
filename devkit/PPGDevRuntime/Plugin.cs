@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace PPGDevRuntime
 {
-    [BepInPlugin(PluginGuid, "PPGFacade Developer Runtime", "0.1.0-beta.1")]
+    [BepInPlugin(PluginGuid, "PPGFacade Developer Runtime", "0.1.0-beta.2")]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string PluginGuid = "ppgmodcompiler.dev.runtime";
