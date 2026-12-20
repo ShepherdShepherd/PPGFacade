@@ -18,7 +18,8 @@ internal static class PolicyScanner
 {
     private const int MaxFindings = 100;
 
-    public static List<PolicyFinding> Scan(Compilation compilation, string displayRoot, CancellationToken ct)
+    public static List<PolicyFinding> Scan(Compilation compilation, string displayRoot, CancellationToken ct,
+        ISet<string> auditedPortableFiles = null)
     {
         var findings = new List<PolicyFinding>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -27,6 +28,8 @@ internal static class PolicyScanner
         {
             ct.ThrowIfCancellationRequested();
         if (tree.FilePath == SafeApiSource.Marker || tree.FilePath.StartsWith(SafeApiSource.ProviderMarkerPrefix, StringComparison.Ordinal)) continue;
+            if (PortableHelperTrust.IsCanonical(tree) ||
+                (auditedPortableFiles != null && auditedPortableFiles.Contains(tree.FilePath))) continue;
             var model = compilation.GetSemanticModel(tree, ignoreAccessibility: true);
             var root = tree.GetRoot(ct);
 

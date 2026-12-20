@@ -73,6 +73,16 @@ foreach ($library in @('0Harmony.dll', 'MonoMod.RuntimeDetour.dll', 'MonoMod.Uti
     Copy-Item -LiteralPath (Join-Path $hookLibraries $library) -Destination $runtime -Force
 }
 
+Write-Host 'Building the portable helper assembly and source bundle...'
+$portable = Join-Path $dist 'portable-helpers'
+dotnet build (Join-Path $sourceRoot 'helpers\PPG.Portable\PPG.Portable.csproj') -c $Configuration -o $portable -p:GameRoot="$GameRoot" --nologo
+if ($LASTEXITCODE -ne 0) { throw 'Portable helper build failed.' }
+$portableSource = Join-Path $portable 'source'
+New-Item -ItemType Directory -Path $portableSource -Force | Out-Null
+foreach ($name in @('NativeAccess.cs', 'PortableHelpers.cs')) {
+    Copy-Item -LiteralPath (Join-Path $sourceRoot "helpers\PPG.Portable\$name") -Destination $portableSource -Force
+}
+
 $versionsRoot = Join-Path (Split-Path -Parent $sourceRoot) 'versions'
 $targets = @()
 $capabilities = @{}

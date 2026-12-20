@@ -41,7 +41,7 @@ E:DeclaringType.event : delegate type
 | `PPGModCompiler.Api.ModdingCompat` | `MemberBridge` | 当前 `CatalogBehaviour` 的 spawn callback maps | `bridge.catalog-perform-mod` |
 | `LegacyBackgroundItemLoaderCompat` | `MemberBridge` | 当前 `BackgroundItemLoader` 实例，转发到自有编译运行时 | `bridge.legacy-loader-compile` |
 
-`facade.compiler-support-helpers` 的 `Type` 是 `Helper`，不算业务 facade。它会发出显式引用的编译器辅助命名空间；support bundle 当前还包含非 facade 的 `NativeAccess`、`SafeFiles`、`Safety`。`ModdingCompat` 同时是上述成员桥和 support bundle 的一部分，因此 `Provides` 列表会出现它及其公开入口，这是实际生成源码的并集。
+`facade.compiler-support-helpers` 的 `Type` 是 `Helper`，不算业务 facade。它会发出显式引用的编译器辅助命名空间；support bundle 当前还包含非 facade 的 `NativeAccess`、`SafeFiles`、`Safety`。`ModdingCompat` 同时是上述成员桥和 support bundle 的一部分，因此 `Provides` 列表会出现它及其公开入口，这是实际生成源码的并集。这些 `PPGModCompiler.Api.*` 类仅为 PPGFacade 兼容旧代码；需要跨 compiler 的新代码应使用源码可 vendor 的 [PPG.PortableHelpers](portable-helpers.md)。
 
 `SafeApiSource.Build()` 中旧的整类 `ModAPI` 遮蔽模板只保留给 `--print-safe-api` 诊断输出，不是正常编译的 provider，不在下表计数中。
 

@@ -38,7 +38,7 @@ For mod development, use `FacadeMods\dev\<mod>\` instead. Changes are recompiled
 
 ## Installation
 
-[**Download PPGFacade-Setup-0.1.0-beta.2.exe**](https://github.com/ShepherdShepherd/PPGFacade/releases/download/v0.1.0-beta.2/PPGFacade-Setup-0.1.0-beta.2.exe) · [Release notes](https://github.com/ShepherdShepherd/PPGFacade/releases/tag/v0.1.0-beta.2) · [SHA-256 checksum](https://github.com/ShepherdShepherd/PPGFacade/releases/download/v0.1.0-beta.2/SHA256SUMS.txt).
+No public binary release is currently published. Build the installer from source below, or check [GitHub Releases](https://github.com/ShepherdShepherd/PPGFacade/releases) for future builds.
 
 **Requirements:** Windows 10/11 x64 and People Playground. End users do not need to install .NET or Roslyn separately.
 
@@ -99,7 +99,16 @@ Most APIs are left alone. Compatibility code appears only where the mod asks for
 | **Member bridge** | Supply a missing or removed member call on an existing target | Rewrite `CatalogBehaviour.PerformAfterSpawn(...)` to `ModdingCompat.PerformAfterSpawn(...)`; extend old loader compile calls to our compiler runtime |
 | **Interception** | The native API exists, but the call must be owned by PPGFacade | Route `ModAPI.Register`, tools, powers, liquids, and event subscriptions into owner-scoped queues |
 
-Helpers such as `NativeAccess` are compiler utilities, not game compatibility facades.
+### Portable helpers for mod developers
+
+The injected `PPGModCompiler.Api.*` support classes are legacy PPGFacade-only conveniences, not portable SDK APIs. New mods that want to run under multiple compilers can instead vendor the two source files from [`helpers/PPG.Portable`](helpers/PPG.Portable) unchanged — or reference the built `PPG.PortableHelpers.dll`. They use no PPGFacade compiler or runtime types and call public APIs present in both 1.27 and 1.28:
+
+- `PortableHelpers.AddCategory(name, description, icon)`
+- `PortableHelpers.CreateMap(...)` and `PortableHelpers.AddMap(map)`
+- `PortableHelpers.AddPower<T>(name, description, icon, parent)`
+- `NativeAccess`, a scoped reflection helper restricted to private members of the running game assembly
+
+Under PPGFacade, unchanged vendored files are recognized as audited helper sources and `AddPower<T>` is automatically routed through ownership tracking. Edited copies are scanned as ordinary mod code. See the [portable helper guide](docs/portable-helpers.md).
 
 ### How the symbol matcher decides
 
@@ -145,6 +154,7 @@ src/PPGCompilerWorker/   Roslyn worker, symbol demands, providers, safety scan
 src/PPGModCompiler/      compile service, validation, jobs and audit
 src/PPGNativeRuntime/    loader, ownership, lifecycle, UI and developer tools
 src/PPGNativeBootstrap/  Mono bootstrap
+helpers/PPG.Portable/    compiler-neutral helpers; source-vendorable or buildable as a DLL
 native/                  minimal version.dll proxy
 installer/               PPGFacade setup definition
 docs/                    provider catalog and generated symbol inventory

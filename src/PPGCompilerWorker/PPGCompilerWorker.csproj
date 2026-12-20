@@ -27,6 +27,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="..\..\helpers\PPG.Portable\*.cs" LogicalName="PPG.Portable.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="Microsoft.CodeAnalysis">
       <HintPath>$(RoslynBin)\Microsoft.CodeAnalysis.dll</HintPath>
       <Private>true</Private>

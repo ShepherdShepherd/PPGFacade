@@ -231,6 +231,8 @@ global using Exception = System.Exception;
         var assemblyName = string.IsNullOrWhiteSpace(job.AssemblyName) ? "PPGMod" : job.AssemblyName;
         var rawTrees = new List<SyntaxTree>(userTrees) { globalUsingTree };
         var rawCompilation = CSharpCompilation.Create(assemblyName, rawTrees, refs, options);
+        var auditedPortableFiles = new HashSet<string>(
+            userTrees.Where(PortableHelperTrust.IsCanonical).Select(tree => tree.FilePath), StringComparer.OrdinalIgnoreCase);
         var targetReference = job.References.FirstOrDefault(r => Path.GetFileName(r).Equals("Assembly-CSharp.dll", StringComparison.OrdinalIgnoreCase));
         var targetHash = targetReference == null ? string.Empty : GameApi.AssemblySha256(targetReference);
         var plan = CompatibilityMatcher.Match(rawCompilation, userTrees, hasNativeModification, hasNativeSpawnableModification, targetHash);
@@ -280,7 +282,7 @@ global using Exception = System.Exception;
         {
             try
             {
-                findings = PolicyScanner.Scan(compilation, job.DisplayRoot, cts.Token);
+                findings = PolicyScanner.Scan(compilation, job.DisplayRoot, cts.Token, auditedPortableFiles);
             }
             catch (OperationCanceledException)
             {
