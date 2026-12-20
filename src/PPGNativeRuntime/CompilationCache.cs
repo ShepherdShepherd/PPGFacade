@@ -4,6 +4,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using Newtonsoft.Json;
+using PPGModCompiler.Shared;
 
 namespace PPGNativeRuntime
 {
@@ -32,7 +33,7 @@ namespace PPGNativeRuntime
             {
                 var compileInputs = string.Join("\n", new[]
                 {
-                    "cache-v4-symbol-facade",
+                    "cache-v5-toolchain-files",
                     mod.Manifest.Name ?? string.Empty,
                     mod.Manifest.Author ?? string.Empty,
                     mod.Manifest.EntryPoint ?? string.Empty,
@@ -43,11 +44,8 @@ namespace PPGNativeRuntime
                 Add(sha, "game-build", Encoding.UTF8.GetBytes(GameBuildProfile.Id));
                 var settings = Path.Combine(_gameRoot, "ppgModCompiler", "runtime.json");
                 Add(sha, "settings", File.Exists(settings) ? File.ReadAllBytes(settings) : Array.Empty<byte>());
-                foreach (var component in new[] { "PPGModCompiler.dll", "PPGModCompiler.exe", "worker\\PPGCompilerWorker.exe", "worker\\PPGCompilerWorker.dll", "runtime\\PPGNativeRuntime.dll" })
-                {
-                    var path = Path.Combine(_gameRoot, "ppgModCompiler", component);
-                    Add(sha, component, File.Exists(path) ? Sha256(path) : Array.Empty<byte>());
-                }
+                var compilerRoot = Path.Combine(_gameRoot, "ppgModCompiler");
+                Add(sha, "toolchain", Encoding.UTF8.GetBytes(ToolchainInventory.Digest(compilerRoot)));
                 var root = Path.GetFullPath(mod.Directory.FullName).TrimEnd(new[] { '\\' });
                 var files = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
                     .Where(path => path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))

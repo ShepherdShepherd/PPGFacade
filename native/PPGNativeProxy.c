@@ -11,6 +11,7 @@ typedef void *(*mono_runtime_invoke_fn)(void *method, void *obj, void **params, 
 
 static HMODULE self_module;
 static char root[MAX_PATH];
+static const char OwnershipMarker[] = "PPGFacade.NativeProxy.v1";
 
 static void Append(char *target, const char *suffix)
 {
@@ -90,6 +91,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved)
 {
     if (reason == DLL_PROCESS_ATTACH)
     {
+        Trace(OwnershipMarker);
         self_module = module;
         DisableThreadLibraryCalls(module);
         DWORD length = GetModuleFileNameA(module, root, MAX_PATH);

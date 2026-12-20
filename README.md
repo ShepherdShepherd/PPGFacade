@@ -59,6 +59,8 @@ For unattended installation, choose the mode explicitly:
 .\PPGFacade-Setup-0.1.0-beta.2.exe /VERYSILENT /CURRENTUSER /GAMEFOLDER="C:\Path\To\People Playground"
 ```
 
+Upgrades replace only a `version.dll` recognized as PPGFacade's own proxy (including older PPGFacade builds). If the game folder contains an unrelated `version.dll`, Setup leaves it untouched and stops with an explanatory error. The installer now includes a standard uninstaller (`ppgModCompiler\unins000.exe` or Windows Installed Apps); uninstalling removes PPGFacade's own files and proxy while preserving the game executable and any pre-existing third-party files.
+
 The installer adds:
 
 ```text

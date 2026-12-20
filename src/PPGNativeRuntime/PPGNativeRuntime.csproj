@@ -19,6 +19,9 @@
   <ItemGroup Condition="'$(Legacy127)'=='true'">
     <Compile Remove="NativeModsPanel.cs;NativeUiAdapter.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\ToolchainInventory.cs" Link="Shared\ToolchainInventory.cs" />
+  </ItemGroup>
   <PropertyGroup>
     <Managed>$(GameRoot)\People Playground_Data\Managed</Managed>
   </PropertyGroup>

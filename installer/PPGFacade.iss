@@ -29,8 +29,8 @@ CloseApplications=yes
 RestartApplications=no
 UninstallDisplayName={#MyAppName} {#MyAppVersion}
 UninstallDisplayIcon={app}\{#MyAppExeName}
-Uninstallable=no
-CreateUninstallRegKey=no
+Uninstallable=yes
+CreateUninstallRegKey=yes
 VersionInfoVersion=0.1.0.2
 VersionInfoProductName={#MyAppName}
 VersionInfoDescription={#MyAppName} Setup
@@ -45,7 +45,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Files]
 Source: "..\dist\ppgModCompiler\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\README.md"; DestDir: "{app}"; DestName: "README.md"; Flags: ignoreversion
-Source: "..\dist\ppgModCompiler\runtime\version.dll"; DestDir: "{code:GetGameFolder}"; Flags: onlyifdoesntexist ignoreversion
+Source: "..\dist\ppgModCompiler\runtime\version.dll"; DestDir: "{code:GetGameFolder}"; Flags: ignoreversion; Check: CanReplaceProxy
 Source: "..\dist\ppgModCompiler\runtime\version_orig.dll"; DestDir: "{code:GetGameFolder}"; Flags: onlyifdoesntexist ignoreversion
 
 [InstallDelete]
@@ -66,6 +66,26 @@ var
 function GetGameFolder(Param: String): String;
 begin
   Result := GameFolder;
+end;
+
+function IsOurProxy(const Path: String): Boolean;
+var
+  Data: AnsiString;
+begin
+  Result := False;
+  if not FileExists(Path) then exit;
+  try
+    if not LoadStringFromFile(Path, Data) then exit;
+    Result := (Pos('PPGFacade.NativeProxy.v1', Data) > 0) or
+      ((Pos('PPGNativeBootstrap.dll', Data) > 0) and (Pos('Doorstop.Entrypoint.Start', Data) > 0));
+  except
+    Result := False;
+  end;
+end;
+
+function CanReplaceProxy(): Boolean;
+begin
+  Result := (not FileExists(GameFolder + '\version.dll')) or IsOurProxy(GameFolder + '\version.dll');
 end;
 
 function InitializeSetup(): Boolean;
@@ -102,6 +122,16 @@ begin
   begin
     MsgBox('People Playground was not found in the default Steam library.' + #13#10 +
       'Locate the game folder containing People Playground.exe, then run Setup from there or install Steam first.',
+      mbError, MB_OK);
+    Result := False;
+    exit;
+  end;
+
+  if FileExists(GameFolder + '\version.dll') and not IsOurProxy(GameFolder + '\version.dll') then
+  begin
+    MsgBox('The game folder already contains a version.dll that was not installed by PPGFacade:' + #13#10 +
+      GameFolder + '\version.dll' + #13#10#13#10 +
+      'It was not modified. Remove or restore that file before installing PPGFacade.',
       mbError, MB_OK);
     Result := False;
     exit;

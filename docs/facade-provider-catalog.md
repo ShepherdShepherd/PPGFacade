@@ -16,7 +16,7 @@
 | `TargetClass` | 包装/访问的当前原生目标类 |
 | `TargetMethods` / `TargetFields` / `TargetProperties` | 绑定到目标类的成员 |
 | `AdditionalRequirements` | 目标绑定之外的运行时或原生依赖 |
-| `Requires` | 由目标类、三类目标成员和附加依赖统一生成的必需符号 |
+| `Requires` | 由目标类、三类目标成员和附加依赖统一生成的必需符号；匹配器在激活 provider 前验证真实引用中的类型、成员、方法和签名，缺失时不注入并报告不可用原因 |
 
 `Provides` 与 `Requires` 都由强类型 `FacadeSymbol` 构成：
 

@@ -272,11 +272,14 @@ global using Exception = System.Exception;
 
         if (errors.Count > 0)
         {
+            var diagnosticMessage = FormatDiagnostics(errors);
+            if (plan.ProviderFailures.Count > 0)
+                diagnosticMessage += "\nCompatibility providers unavailable:\n  " + string.Join("\n  ", plan.ProviderFailures);
             return new WorkerResult
             {
                 Ok = false,
                 Suspicious = false,
-                Message = FormatDiagnostics(errors)
+                Message = diagnosticMessage
             };
         }
 

@@ -4,7 +4,10 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -24,6 +27,7 @@ internal sealed class CompatibilityPlan
     internal string AdapterSha256 { get; set; } = string.Empty;
     internal string TargetAssemblySha256 { get; set; } = string.Empty;
     internal bool NativeLegacyModificationType { get; set; }
+    internal List<string> ProviderFailures { get; } = new();
     internal bool LegacyModificationType => Providers.Contains(FacadeCatalog.LegacyModificationType);
     internal bool NeedsSupportSource => Providers.Contains(FacadeCatalog.SpawnPerformModBridge) || Providers.Contains(FacadeCatalog.LegacyLoaderBridge) || Providers.Contains(FacadeCatalog.CompilerSupportHelpers);
     internal bool IncludeLegacyLoader => Providers.Contains(FacadeCatalog.LegacyLoaderBridge);
@@ -351,8 +355,8 @@ internal static class FacadeCatalog
         if (legacyType) source.Append(LegacyModificationFacade);
         if (providers.Contains(PortableHelperProvider))
         {
-            if (source.Length == 0)
-                source.Append("using System;\nusing System.Collections.Generic;\nusing System.Reflection;\nusing UnityEngine;\n");
+            if (!support)
+                source.Insert(0, "using System;\nusing System.Collections.Generic;\nusing System.Reflection;\nusing UnityEngine;\n");
             source.Append(PortableHelperTrust.BuildProviderSource());
         }
         return source.ToString();
@@ -429,6 +433,25 @@ internal static class CompatibilityMatcher
             plan.Providers.Add(FacadeCatalog.PortableHelperProvider);
             plan.Rules.Add(LegacyApiRewriter.RuleRegisterPower);
         }
+        var rejected = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var provider in plan.Providers.ToList())
+        {
+            var missing = ProviderRequirementValidator.Missing(raw, FacadeCatalog.Find(provider));
+            if (missing.Count == 0) continue;
+            rejected.Add(provider);
+            plan.Providers.Remove(provider);
+            plan.ProviderFailures.Add(provider + " unavailable: missing requires " + string.Join(", ", missing.Select(symbol => symbol.Signature)));
+        }
+        if (rejected.Count > 0)
+        {
+            foreach (var tree in plan.BridgeSites.Keys.ToList())
+            {
+                var sites = plan.BridgeSites[tree];
+                foreach (var span in sites.Where(pair => rejected.Any(id => FacadeCatalog.Find(id).MemberBindings.Any(binding => ReferenceEquals(binding, pair.Value)))).Select(pair => pair.Key).ToList())
+                    sites.Remove(span);
+                if (sites.Count == 0) plan.BridgeSites.Remove(tree);
+            }
+        }
         plan.Providers.Sort(StringComparer.Ordinal);
 
         using var sha = SHA256.Create();
@@ -443,6 +466,198 @@ internal static class CompatibilityMatcher
         identity.Append("source=").Append(FacadeCatalog.BuildSource(plan.Providers, plan.NativeLegacyModificationType));
         plan.AdapterSha256 = Convert.ToHexString(sha.ComputeHash(Encoding.UTF8.GetBytes(identity.ToString())));
         return plan;
+    }
+}
+
+/// <summary>Resolves declared provider requirements against real referenced target symbols.</summary>
+internal sealed class ProviderRequirementValidator
+{
+    private readonly Compilation _compilation;
+    private readonly Dictionary<string, List<INamedTypeSymbol>> _types = new(StringComparer.Ordinal);
+
+    private ProviderRequirementValidator(Compilation compilation)
+    {
+        _compilation = compilation;
+        foreach (var reference in compilation.References)
+        {
+            if (compilation.GetAssemblyOrModuleSymbol(reference) is IAssemblySymbol assembly) AddNamespace(assembly.GlobalNamespace);
+        }
+    }
+
+    internal static List<FacadeSymbol> Missing(Compilation compilation, FacadeProviderDefinition provider)
+    {
+        var validator = new ProviderRequirementValidator(compilation);
+        return provider.Requires.Where(symbol => !validator.Exists(symbol)).ToList();
+    }
+
+    private void AddNamespace(INamespaceSymbol ns)
+    {
+        foreach (var type in ns.GetTypeMembers())
+        {
+            AddType(type);
+        }
+        foreach (var child in ns.GetNamespaceMembers()) AddNamespace(child);
+    }
+
+    private void AddType(INamedTypeSymbol type)
+    {
+        var full = type.OriginalDefinition.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat).Replace("global::", string.Empty).Replace('+', '.');
+        AddName(full, type);
+        AddName(type.Name + (type.Arity > 0 ? "`" + type.Arity : string.Empty), type);
+        var ns = type.ContainingNamespace?.ToDisplayString() ?? string.Empty;
+        if (!string.IsNullOrEmpty(ns)) AddName(ns + "." + type.Name + (type.Arity > 0 ? "`" + type.Arity : string.Empty), type);
+        foreach (var nested in type.GetTypeMembers()) AddType(nested);
+    }
+
+    private void AddName(string name, INamedTypeSymbol type)
+    {
+        if (!_types.TryGetValue(name, out var list)) _types[name] = list = new List<INamedTypeSymbol>();
+        list.Add(type);
+    }
+
+    private bool Exists(FacadeSymbol requirement)
+    {
+        switch (requirement.Kind)
+        {
+            case FacadeSymbolKind.Type:
+                return FindType(requirement.Signature).Count > 0;
+            case FacadeSymbolKind.Namespace:
+                return _compilation.GlobalNamespace.GetNamespaceMembers().Any(ns => ns.ToDisplayString() == requirement.Signature);
+            case FacadeSymbolKind.Field:
+            case FacadeSymbolKind.Property:
+            case FacadeSymbolKind.Event:
+                return ExistsMember(requirement.Signature, requirement.Kind);
+            case FacadeSymbolKind.Method:
+                return ExistsMethod(requirement.Signature);
+            default:
+                return false;
+        }
+    }
+
+    private bool ExistsMember(string signature, FacadeSymbolKind kind)
+    {
+        var colon = signature.LastIndexOf(" : ", StringComparison.Ordinal);
+        var declared = colon >= 0 ? signature.Substring(0, colon) : signature;
+        var dot = declared.LastIndexOf('.');
+        if (dot <= 0) return false;
+        var owners = FindType(declared.Substring(0, dot));
+        var name = declared.Substring(dot + 1);
+        foreach (var owner in owners)
+        {
+            foreach (var member in owner.GetMembers(name))
+            {
+                if (kind == FacadeSymbolKind.Field && member is IFieldSymbol) return true;
+                if (kind == FacadeSymbolKind.Property && member is IPropertySymbol) return true;
+                if (kind == FacadeSymbolKind.Event && member is IEventSymbol) return true;
+            }
+        }
+        if (kind == FacadeSymbolKind.Field)
+        {
+            var ownerName = declared.Substring(0, dot).Substring(declared.Substring(0, dot).LastIndexOf('.') + 1);
+            foreach (var reference in _compilation.References.OfType<PortableExecutableReference>())
+            {
+                if (string.IsNullOrEmpty(reference.FilePath) || !File.Exists(reference.FilePath)) continue;
+                using var stream = File.OpenRead(reference.FilePath);
+                using var pe = new PEReader(stream);
+                if (!pe.HasMetadata) continue;
+                var metadata = pe.GetMetadataReader();
+                foreach (var handle in metadata.TypeDefinitions)
+                {
+                    var type = metadata.GetTypeDefinition(handle);
+                    if (metadata.GetString(type.Name) != ownerName) continue;
+                    foreach (var fieldHandle in type.GetFields())
+                        if (metadata.GetString(metadata.GetFieldDefinition(fieldHandle).Name) == name) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private bool ExistsMethod(string signature)
+    {
+        var open = signature.IndexOf('(');
+        var close = open < 0 ? -1 : signature.IndexOf(") : ", open, StringComparison.Ordinal);
+        if (close < 0) return false;
+        var declared = signature.Substring(0, open);
+        var dot = declared.LastIndexOf('.');
+        if (dot <= 0) return false;
+        var owners = FindType(declared.Substring(0, dot).Replace("`1", string.Empty));
+        var name = declared.Substring(dot + 1);
+        if (name.EndsWith("`1", StringComparison.Ordinal)) name = name.Substring(0, name.Length - 2);
+        var expectedParameters = SplitParameters(signature.Substring(open + 1, close - open - 1));
+        var expectedReturn = NormalizeType(signature.Substring(close + 4));
+        foreach (var owner in owners)
+        {
+            foreach (var method in owner.GetMembers(name).OfType<IMethodSymbol>())
+            {
+                if (method.Parameters.Length != expectedParameters.Count) continue;
+                var parametersMatch = true;
+                for (var i = 0; i < expectedParameters.Count; i++)
+                {
+                    if (!TypeMatches(method.Parameters[i].Type, expectedParameters[i])) { parametersMatch = false; break; }
+                }
+                if (parametersMatch && TypeMatches(method.ReturnType, expectedReturn)) return true;
+            }
+        }
+        return false;
+    }
+
+    private List<INamedTypeSymbol> FindType(string signature)
+    {
+        var normalized = signature.Replace("global::", string.Empty);
+        if (_types.TryGetValue(normalized, out var exact)) return exact;
+        var simple = normalized.Substring(normalized.LastIndexOf('.') + 1);
+        return _types.TryGetValue(simple, out var shortName) ? shortName : new List<INamedTypeSymbol>();
+    }
+
+    private static List<string> SplitParameters(string value)
+    {
+        var result = new List<string>();
+        if (string.IsNullOrWhiteSpace(value)) return result;
+        var depth = 0;
+        var start = 0;
+        for (var i = 0; i < value.Length; i++)
+        {
+            if (value[i] == '<' || value[i] == '(') depth++;
+            else if (value[i] == '>' || value[i] == ')') depth--;
+            else if (value[i] == ',' && depth == 0) { result.Add(NormalizeType(value.Substring(start, i - start))); start = i + 1; }
+        }
+        result.Add(NormalizeType(value.Substring(start)));
+        return result;
+    }
+
+    private static bool TypeMatches(ITypeSymbol actual, string expected)
+    {
+        return string.Equals(NormalizeType(actual), expected, StringComparison.Ordinal);
+    }
+
+    private static string NormalizeType(string type)
+    {
+        var value = Regex.Replace(type, @"\s+", string.Empty).Replace("global::", string.Empty);
+        return value.Replace("System.String", "string").Replace("System.Void", "void").Replace("System.Object", "object")
+            .Replace("System.Boolean", "bool").Replace("System.Int32", "int");
+    }
+
+    private static string NormalizeType(ITypeSymbol type)
+    {
+        if (type is IArrayTypeSymbol array) return NormalizeType(array.ElementType) + "[" + new string(',', array.Rank - 1) + "]";
+        if (type is INamedTypeSymbol { IsTupleType: true } tuple)
+            return "(" + string.Join(",", tuple.TupleElements.Select(element => NormalizeType(element.Type))) + ")";
+        switch (type.SpecialType)
+        {
+            case SpecialType.System_String: return "string";
+            case SpecialType.System_Void: return "void";
+            case SpecialType.System_Object: return "object";
+            case SpecialType.System_Boolean: return "bool";
+            case SpecialType.System_Int32: return "int";
+        }
+        if (type is INamedTypeSymbol named)
+        {
+            var name = named.Name;
+            if (named.IsGenericType) name += "<" + string.Join(",", named.TypeArguments.Select(NormalizeType)) + ">";
+            return name;
+        }
+        return type.Name;
     }
 }
 

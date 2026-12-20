@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using Newtonsoft.Json;
+using PPGModCompiler.Shared;
 
 namespace PPGNativeRuntime
 {
@@ -43,7 +44,7 @@ namespace PPGNativeRuntime
             {
                 var identity = string.Join("\n", new[]
                 {
-                    "mod-trust-v2", mod.Directory.Name, mod.Manifest.Name ?? string.Empty,
+                    "mod-trust-v3-toolchain-files", mod.Directory.Name, mod.Manifest.Name ?? string.Empty,
                     mod.Manifest.Author ?? string.Empty, mod.Manifest.EntryPoint ?? string.Empty,
                     string.Join("|", mod.Manifest.Scripts ?? Array.Empty<string>())
                 });
@@ -69,14 +70,10 @@ namespace PPGNativeRuntime
         {
             using var sha = SHA256.Create();
             var root = Path.Combine(ModRuntime.GameRoot, "ppgModCompiler");
-            foreach (var relative in new[]
-            {
-                "PPGModCompiler.dll", "PPGModCompiler.exe", "worker/PPGCompilerWorker.dll", "worker/PPGCompilerWorker.exe",
-                "runtime/PPGNativeRuntime.dll"
-            })
+            foreach (var relative in ToolchainInventory.RelativeFiles(root))
             {
                 var path = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
-                Add(sha, relative, File.Exists(path) ? File.ReadAllBytes(path) : Array.Empty<byte>());
+                Add(sha, relative, File.ReadAllBytes(path));
             }
             var targetApi = Path.Combine(ModRuntime.GameRoot, "People Playground_Data", "Managed", "Assembly-CSharp.dll");
             Add(sha, "target-api", File.Exists(targetApi) ? File.ReadAllBytes(targetApi) : Array.Empty<byte>());
