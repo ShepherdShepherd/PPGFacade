@@ -75,16 +75,16 @@ foreach ($library in @('0Harmony.dll', 'MonoMod.RuntimeDetour.dll', 'MonoMod.Uti
 
 Write-Host 'Building the portable helper assembly and source bundle...'
 $portable = Join-Path $dist 'portable-helpers'
-dotnet build (Join-Path $sourceRoot 'helpers\PPG.Portable\PPG.Portable.csproj') -c $Configuration -o $portable -p:GameRoot="$GameRoot" --nologo
+dotnet build (Join-Path $sourceRoot 'helpers\PPGFacade.Portable\PPGFacade.Portable.csproj') -c $Configuration -o $portable -p:GameRoot="$GameRoot" --nologo
 if ($LASTEXITCODE -ne 0) { throw 'Portable helper build failed.' }
 $portableSource = Join-Path $portable 'source'
 New-Item -ItemType Directory -Path $portableSource -Force | Out-Null
 foreach ($name in @('NativeAccess.cs', 'PortableHelpers.cs')) {
-    Copy-Item -LiteralPath (Join-Path $sourceRoot "helpers\PPG.Portable\$name") -Destination $portableSource -Force
+    Copy-Item -LiteralPath (Join-Path $sourceRoot "helpers\PPGFacade.Portable\$name") -Destination $portableSource -Force
 }
 $modDevelopment = Join-Path $dist 'mod-dev'
 New-Item -ItemType Directory -Path $modDevelopment -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $portable 'PPG.PortableHelpers.dll'), (Join-Path $portable 'PPG.PortableHelpers.xml') -Destination $modDevelopment -Force
+Copy-Item -LiteralPath (Join-Path $portable 'PPGFacade.Portable.dll'), (Join-Path $portable 'PPGFacade.Portable.xml') -Destination $modDevelopment -Force
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'helpers\ModTemplate\PPGMod.csproj') -Destination $modDevelopment -Force
 
 $versionsRoot = Join-Path (Split-Path -Parent $sourceRoot) 'versions'

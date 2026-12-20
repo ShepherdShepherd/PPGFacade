@@ -30,12 +30,31 @@ internal static class PortableHelperTrust
         var assembly = typeof(PortableHelperTrust).Assembly;
         foreach (var file in SourceFiles)
         {
-            using var stream = assembly.GetManifestResourceStream("PPG.Portable." + file)
-                ?? throw new InvalidOperationException("Missing embedded portable helper source: " + file);
-            using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-            result[file] = SHA256(Normalize(reader.ReadToEnd()));
+            result[file] = SHA256(Normalize(ReadEmbedded(file)));
         }
         return result;
+    }
+
+    internal static string BuildProviderSource()
+    {
+        var result = new StringBuilder();
+        foreach (var file in SourceFiles)
+        {
+            foreach (var line in Normalize(ReadEmbedded(file)).Split('\n'))
+            {
+                if (line.StartsWith("using ", StringComparison.Ordinal)) continue;
+                result.Append(line).Append('\n');
+            }
+        }
+        return result.ToString();
+    }
+
+    private static string ReadEmbedded(string file)
+    {
+        using var stream = typeof(PortableHelperTrust).Assembly.GetManifestResourceStream("PPGFacade.Portable." + file)
+            ?? throw new InvalidOperationException("Missing embedded portable helper source: " + file);
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        return reader.ReadToEnd();
     }
 
     private static string Normalize(string source) => source.Replace("\r\n", "\n").Replace('\r', '\n');

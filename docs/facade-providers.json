@@ -491,6 +491,106 @@
       ],
       "binds": [],
       "description": "supplies compiler-owned helper APIs explicitly referenced by a mod"
+    },
+    {
+      "id": "helper.portable",
+      "type": "helper",
+      "providedType": "PPGFacade.Portable",
+      "provides": [
+        {
+          "kind": "namespace",
+          "symbol": "PPGFacade.Portable",
+          "canonical": "N:PPGFacade.Portable"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGFacade.Portable.NativeAccess",
+          "canonical": "T:PPGFacade.Portable.NativeAccess"
+        },
+        {
+          "kind": "type",
+          "symbol": "PPGFacade.Portable.PortableHelpers",
+          "canonical": "T:PPGFacade.Portable.PortableHelpers"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGFacade.Portable.NativeAccess.GetField(System.Object, System.String) : System.Object",
+          "canonical": "M:PPGFacade.Portable.NativeAccess.GetField(System.Object, System.String) : System.Object"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGFacade.Portable.NativeAccess.GetField\u003CT\u003E(System.Object, System.String) : T",
+          "canonical": "M:PPGFacade.Portable.NativeAccess.GetField\u003CT\u003E(System.Object, System.String) : T"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGFacade.Portable.NativeAccess.SetField(System.Object, System.String, System.Object) : System.Void",
+          "canonical": "M:PPGFacade.Portable.NativeAccess.SetField(System.Object, System.String, System.Object) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGFacade.Portable.NativeAccess.Call(System.Object, System.String, System.Object[]) : System.Void",
+          "canonical": "M:PPGFacade.Portable.NativeAccess.Call(System.Object, System.String, System.Object[]) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGFacade.Portable.NativeAccess.CallStatic(System.Type, System.String, System.Object[]) : System.Void",
+          "canonical": "M:PPGFacade.Portable.NativeAccess.CallStatic(System.Type, System.String, System.Object[]) : System.Void"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGFacade.Portable.PortableHelpers.AddCategory(System.String, System.String, UnityEngine.Sprite) : System.Boolean",
+          "canonical": "M:PPGFacade.Portable.PortableHelpers.AddCategory(System.String, System.String, UnityEngine.Sprite) : System.Boolean"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGFacade.Portable.PortableHelpers.CreateMap(System.String, System.String, UnityEngine.Sprite, UnityEngine.Sprite, UnityEngine.GameObject, System.Action\u003CUnityEngine.Transform\u003E, System.String) : Map",
+          "canonical": "M:PPGFacade.Portable.PortableHelpers.CreateMap(System.String, System.String, UnityEngine.Sprite, UnityEngine.Sprite, UnityEngine.GameObject, System.Action\u003CUnityEngine.Transform\u003E, System.String) : Map"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGFacade.Portable.PortableHelpers.AddMap(Map) : System.Boolean",
+          "canonical": "M:PPGFacade.Portable.PortableHelpers.AddMap(Map) : System.Boolean"
+        },
+        {
+          "kind": "method",
+          "symbol": "PPGFacade.Portable.PortableHelpers.AddPower\u003CT\u003E(System.String, System.String, UnityEngine.Sprite, System.String) : System.Boolean",
+          "canonical": "M:PPGFacade.Portable.PortableHelpers.AddPower\u003CT\u003E(System.String, System.String, UnityEngine.Sprite, System.String) : System.Boolean"
+        }
+      ],
+      "targetClass": null,
+      "targetMethods": [],
+      "targetFields": [],
+      "targetProperties": [],
+      "requires": [
+        {
+          "kind": "type",
+          "symbol": "ModAPI",
+          "canonical": "T:ModAPI"
+        },
+        {
+          "kind": "type",
+          "symbol": "ToolBehaviour",
+          "canonical": "T:ToolBehaviour"
+        },
+        {
+          "kind": "type",
+          "symbol": "ToolLibrary",
+          "canonical": "T:ToolLibrary"
+        },
+        {
+          "kind": "type",
+          "symbol": "CatalogBehaviour",
+          "canonical": "T:CatalogBehaviour"
+        },
+        {
+          "kind": "type",
+          "symbol": "MapRegistry",
+          "canonical": "T:MapRegistry"
+        }
+      ],
+      "binds": [],
+      "description": "injects the canonical compiler-neutral portable helpers when requested; sources can also be vendored for another compiler"
     }
   ]
 }

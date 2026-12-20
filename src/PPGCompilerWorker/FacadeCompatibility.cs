@@ -184,6 +184,7 @@ internal static class FacadeCatalog
     internal const string SpawnPerformModBridge = "bridge.catalog-perform-mod";
     internal const string LegacyLoaderBridge = "bridge.legacy-loader-compile";
     internal const string CompilerSupportHelpers = "facade.compiler-support-helpers";
+    internal const string PortableHelperProvider = "helper.portable";
 
     private static readonly (string Name, string Type)[] LegacyModificationFieldTypes =
     {
@@ -237,6 +238,22 @@ internal static class FacadeCatalog
         new() { TargetClass = "BackgroundItemLoader", TargetMember = "ProcessModCompilationResult", Shape = MemberBridgeShape.ExtensionMethod, ParameterTypes = new[] { "(ModCompilationResult, ModScript)", "ModMetaData" }, ReturnType = "void", AdapterType = "LegacyBackgroundItemLoaderCompat", AdapterMethod = "ProcessModCompilationResult" }
     };
 
+    private static readonly FacadeSymbol[] PortableHelperProvides =
+    {
+        FacadeSymbol.Namespace("PPGFacade.Portable"),
+        FacadeSymbol.Type("PPGFacade.Portable.NativeAccess"),
+        FacadeSymbol.Type("PPGFacade.Portable.PortableHelpers"),
+        FacadeSymbol.Method("PPGFacade.Portable.NativeAccess.GetField(System.Object, System.String) : System.Object"),
+        FacadeSymbol.Method("PPGFacade.Portable.NativeAccess.GetField<T>(System.Object, System.String) : T"),
+        FacadeSymbol.Method("PPGFacade.Portable.NativeAccess.SetField(System.Object, System.String, System.Object) : System.Void"),
+        FacadeSymbol.Method("PPGFacade.Portable.NativeAccess.Call(System.Object, System.String, System.Object[]) : System.Void"),
+        FacadeSymbol.Method("PPGFacade.Portable.NativeAccess.CallStatic(System.Type, System.String, System.Object[]) : System.Void"),
+        FacadeSymbol.Method("PPGFacade.Portable.PortableHelpers.AddCategory(System.String, System.String, UnityEngine.Sprite) : System.Boolean"),
+        FacadeSymbol.Method("PPGFacade.Portable.PortableHelpers.CreateMap(System.String, System.String, UnityEngine.Sprite, UnityEngine.Sprite, UnityEngine.GameObject, System.Action<UnityEngine.Transform>, System.String) : Map"),
+        FacadeSymbol.Method("PPGFacade.Portable.PortableHelpers.AddMap(Map) : System.Boolean"),
+        FacadeSymbol.Method("PPGFacade.Portable.PortableHelpers.AddPower<T>(System.String, System.String, UnityEngine.Sprite, System.String) : System.Boolean")
+    };
+
     private static FacadeSymbol[] SymbolUnion(params FacadeSymbol[][] groups) =>
         groups.SelectMany(group => group).GroupBy(symbol => symbol.Canonical, StringComparer.Ordinal).Select(group => group.First()).ToArray();
 
@@ -287,6 +304,18 @@ internal static class FacadeCatalog
             Provides = SupportBundleProvides,
             AdditionalRequirements = new[] { FacadeSymbol.Type("ModAPI") },
             Description = "supplies compiler-owned helper APIs explicitly referenced by a mod"
+        },
+        new()
+        {
+            Id = PortableHelperProvider, Type = FacadeProviderType.Helper, ProvidedType = "PPGFacade.Portable",
+            Contract = "namespace:PPGFacade.Portable",
+            Provides = PortableHelperProvides,
+            AdditionalRequirements = new[]
+            {
+                FacadeSymbol.Type("ModAPI"), FacadeSymbol.Type("ToolBehaviour"), FacadeSymbol.Type("ToolLibrary"),
+                FacadeSymbol.Type("CatalogBehaviour"), FacadeSymbol.Type("MapRegistry")
+            },
+            Description = "injects the canonical compiler-neutral portable helpers when requested; sources can also be vendored for another compiler"
         }
     };
 
@@ -320,6 +349,12 @@ internal static class FacadeCatalog
         var source = new StringBuilder();
         if (support) source.Append(SafeApiSource.BuildSupport(providers.Contains(LegacyLoaderBridge), nativeLegacyModificationType));
         if (legacyType) source.Append(LegacyModificationFacade);
+        if (providers.Contains(PortableHelperProvider))
+        {
+            if (source.Length == 0)
+                source.Append("using System;\nusing System.Collections.Generic;\nusing System.Reflection;\nusing UnityEngine;\n");
+            source.Append(PortableHelperTrust.BuildProviderSource());
+        }
         return source.ToString();
     }
 
@@ -360,6 +395,40 @@ internal static class CompatibilityMatcher
         BindingDetector.Detect(raw, userTrees, plan.Rules);
         if (userTrees.Any(tree => tree.GetRoot().DescendantNodes().OfType<UsingDirectiveSyntax>().Any(u => u.Name?.ToString().StartsWith("PPGModCompiler.Api", StringComparison.Ordinal) == true)))
             plan.Providers.Add(FacadeCatalog.CompilerSupportHelpers);
+        var requestsPortableHelpers = false;
+        var definesLocalPortableHelpers = false;
+        foreach (var tree in userTrees)
+        {
+            var model = raw.GetSemanticModel(tree);
+            var root = tree.GetRoot();
+            foreach (var directive in root.DescendantNodes().OfType<UsingDirectiveSyntax>())
+            {
+                var imported = directive.Name?.ToString() ?? string.Empty;
+                if (imported == "PPGFacade.Portable" || imported.StartsWith("PPGFacade.Portable.", StringComparison.Ordinal))
+                    requestsPortableHelpers = true;
+            }
+            foreach (var declaration in root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
+            {
+                if (model.GetDeclaredSymbol(declaration) is INamedTypeSymbol type &&
+                    SymbolEqualityComparer.Default.Equals(type.ContainingAssembly, raw.Assembly) &&
+                    type.ContainingNamespace.ToDisplayString() == "PPGFacade.Portable")
+                    definesLocalPortableHelpers = true;
+            }
+            if (!definesLocalPortableHelpers)
+            {
+                foreach (var name in root.DescendantNodes().OfType<SimpleNameSyntax>())
+                {
+                    if (name.Identifier.ValueText != "PortableHelpers" && name.Identifier.ValueText != "NativeAccess") continue;
+                    var symbol = model.GetSymbolInfo(name).Symbol;
+                    if (symbol == null || symbol is IErrorTypeSymbol) requestsPortableHelpers = true;
+                }
+            }
+        }
+        if (requestsPortableHelpers && !definesLocalPortableHelpers)
+        {
+            plan.Providers.Add(FacadeCatalog.PortableHelperProvider);
+            plan.Rules.Add(LegacyApiRewriter.RuleRegisterPower);
+        }
         plan.Providers.Sort(StringComparer.Ordinal);
 
         using var sha = SHA256.Create();

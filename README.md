@@ -101,14 +101,14 @@ Most APIs are left alone. Compatibility code appears only where the mod asks for
 
 ### Portable helpers for mod developers
 
-The injected `PPGModCompiler.Api.*` support classes are legacy PPGFacade-only conveniences, not portable SDK APIs. New mods that want to run under multiple compilers can instead vendor the two source files from [`helpers/PPG.Portable`](helpers/PPG.Portable) unchanged — or reference the built `PPG.PortableHelpers.dll`. They use no PPGFacade compiler or runtime types and call public APIs present in both 1.27 and 1.28:
+With PPGFacade as your compiler, `PPGFacade.Portable` helpers require **no files to copy**: add `using PPGFacade.Portable;` and use them normally. The demand matcher activates the modular `helper.portable` provider, injects the canonical helper source into that mod build, and routes `AddPower<T>` through ownership tracking. The public namespace is `PPGFacade.Portable`; these helpers do not depend on PPGFacade compiler or runtime types and only call APIs present in both 1.27 and 1.28:
 
 - `PortableHelpers.AddCategory(name, description, icon)`
 - `PortableHelpers.CreateMap(...)` and `PortableHelpers.AddMap(map)`
 - `PortableHelpers.AddPower<T>(name, description, icon, parent)`
 - `NativeAccess`, a scoped reflection helper restricted to private members of the running game assembly
 
-Under PPGFacade, unchanged vendored files are recognized as audited helper sources and `AddPower<T>` is automatically routed through ownership tracking. Edited copies are scanned as ordinary mod code. See the [portable helper guide](docs/portable-helpers.md).
+Only when porting the mod to another compiler do you vendor the two source files from [`helpers/PPGFacade.Portable`](helpers/PPGFacade.Portable). The namespace and calls stay identical, so porting needs no code changes. If those unchanged files are also compiled by PPGFacade, the provider detects the local definitions and stands down; they are recognized as audited helper sources and are not flagged as suspicious reflection. Edited copies are scanned as ordinary mod code. See the [portable helper guide](docs/portable-helpers.md), including the optional [VS Code project and assembly](docs/portable-helpers.md#prebuilt-assembly-and-vs-code).
 
 ### How the symbol matcher decides
 
@@ -154,7 +154,7 @@ src/PPGCompilerWorker/   Roslyn worker, symbol demands, providers, safety scan
 src/PPGModCompiler/      compile service, validation, jobs and audit
 src/PPGNativeRuntime/    loader, ownership, lifecycle, UI and developer tools
 src/PPGNativeBootstrap/  Mono bootstrap
-helpers/PPG.Portable/    compiler-neutral helpers; source-vendorable or buildable as a DLL
+helpers/PPGFacade.Portable/    compiler-neutral helpers; source-vendorable or buildable as a DLL
 native/                  minimal version.dll proxy
 installer/               PPGFacade setup definition
 docs/                    provider catalog and generated symbol inventory

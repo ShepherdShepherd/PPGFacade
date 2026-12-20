@@ -249,6 +249,9 @@ global using Exception = System.Exception;
         }
         finalTrees.Add(globalUsingTree);
         var providerTree = plan.BuildProviderTree(parseOptions);
+        if (providerTree != null && plan.Providers.Contains(FacadeCatalog.PortableHelperProvider))
+            providerTree = providerTree.WithRootAndOptions(
+                new LegacyApiRewriter(plan.Rules).Visit(providerTree.GetRoot()), parseOptions);
         if (providerTree != null) finalTrees.Add(providerTree);
         var compilation = CSharpCompilation.Create(assemblyName, finalTrees, refs, options);
         var bindings = plan.ToBindings();

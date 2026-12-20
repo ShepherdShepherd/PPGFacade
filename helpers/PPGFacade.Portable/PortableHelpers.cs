@@ -2,12 +2,12 @@ using System;
 using UnityEngine;
 #pragma warning disable CS0618 // ModAPI is obsolete in newer builds but remains the common native surface across 1.27 and 1.28.
 
-namespace PPG.Portable
+namespace PPGFacade.Portable
 {
     /// <summary>
     /// Small, compiler-neutral wrappers over public APIs present in People Playground
     /// 1.27 and 1.28. Copy these source files into a mod, or reference the compiled
-    /// PPG.PortableHelpers assembly. No PPGFacade compiler or runtime types are used.
+    /// PPGFacade.Portable assembly. No PPGFacade compiler or runtime types are used.
     /// </summary>
     public static class PortableHelpers
     {
@@ -21,7 +21,7 @@ namespace PPG.Portable
             CatalogBehaviour catalog = CatalogBehaviour.Main;
             if (catalog == null)
             {
-                Debug.LogWarning("[PPG.Portable] Cannot add category '" + name + "' before a map/catalog is loaded.");
+                Debug.LogWarning("[PPGFacade.Portable] Cannot add category '" + name + "' before a map/catalog is loaded.");
                 return false;
             }
             if (catalog.ModdedCatalog != null)
@@ -30,7 +30,7 @@ namespace PPG.Portable
                 {
                     if (existing != null && string.Equals(existing.name, name, StringComparison.Ordinal))
                     {
-                        Debug.LogWarning("[PPG.Portable] Category '" + name + "' already exists.");
+                        Debug.LogWarning("[PPGFacade.Portable] Category '" + name + "' already exists.");
                         return false;
                     }
                 }
@@ -68,7 +68,7 @@ namespace PPG.Portable
             if (string.IsNullOrWhiteSpace(map.UniqueIdentity)) map.UniqueIdentity = Guid.NewGuid().ToString();
             if (MapRegistry.HasMap(map.UniqueIdentity))
             {
-                Debug.LogWarning("[PPG.Portable] Map identity '" + map.UniqueIdentity + "' is already registered.");
+                Debug.LogWarning("[PPGFacade.Portable] Map identity '" + map.UniqueIdentity + "' is already registered.");
                 return false;
             }
             MapRegistry.Register(map);
@@ -86,7 +86,7 @@ namespace PPG.Portable
             ToolLibrary library = ToolLibrary.Instance;
             if (library == null)
             {
-                Debug.LogWarning("[PPG.Portable] Cannot add power '" + name + "' before a map is loaded.");
+                Debug.LogWarning("[PPGFacade.Portable] Cannot add power '" + name + "' before a map is loaded.");
                 return false;
             }
             if (library.Powers != null)
@@ -97,7 +97,7 @@ namespace PPG.Portable
                     if (string.Equals(existing.Type, typeName, StringComparison.Ordinal) &&
                         string.Equals(existing.Name, name, StringComparison.Ordinal))
                     {
-                        Debug.LogWarning("[PPG.Portable] Power '" + name + "' (" + typeName + ") already exists.");
+                        Debug.LogWarning("[PPGFacade.Portable] Power '" + name + "' (" + typeName + ") already exists.");
                         return false;
                     }
                 }

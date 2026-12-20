@@ -1,7 +1,7 @@
 using System;
 using System.Reflection;
 
-namespace PPG.Portable
+namespace PPGFacade.Portable
 {
     /// <summary>
     /// Safe reflection over private fields and non-virtual methods declared by the

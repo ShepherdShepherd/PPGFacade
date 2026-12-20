@@ -14,11 +14,11 @@
     <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
     <GameRoot Condition="'$(GameRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\People Playground</GameRoot>
     <Managed>$(GameRoot)\People Playground_Data\Managed</Managed>
-    <PPGPortableHelpers Condition="'$(PPGPortableHelpers)' == '' and Exists('$(MSBuildThisFileDirectory)PPG.PortableHelpers.dll')">$(MSBuildThisFileDirectory)PPG.PortableHelpers.dll</PPGPortableHelpers>
-    <PPGPortableHelpers Condition="'$(PPGPortableHelpers)' == '' and Exists('$(MSBuildThisFileDirectory)..\..\dist\ppgModCompiler\portable-helpers\PPG.PortableHelpers.dll')">$(MSBuildThisFileDirectory)..\..\dist\ppgModCompiler\portable-helpers\PPG.PortableHelpers.dll</PPGPortableHelpers>
+    <PPGPortableHelpers Condition="'$(PPGPortableHelpers)' == '' and Exists('$(MSBuildThisFileDirectory)PPGFacade.Portable.dll')">$(MSBuildThisFileDirectory)PPGFacade.Portable.dll</PPGPortableHelpers>
+    <PPGPortableHelpers Condition="'$(PPGPortableHelpers)' == '' and Exists('$(MSBuildThisFileDirectory)..\..\dist\ppgModCompiler\portable-helpers\PPGFacade.Portable.dll')">$(MSBuildThisFileDirectory)..\..\dist\ppgModCompiler\portable-helpers\PPGFacade.Portable.dll</PPGPortableHelpers>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="PPG.PortableHelpers" HintPath="$(PPGPortableHelpers)">
+    <Reference Include="PPGFacade.Portable" HintPath="$(PPGPortableHelpers)">
       <Private>false</Private>
     </Reference>
     <Reference Include="Assembly-CSharp"><HintPath>$(Managed)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>

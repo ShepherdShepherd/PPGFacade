@@ -4,8 +4,8 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <AssemblyName>PPG.PortableHelpers</AssemblyName>
-    <RootNamespace>PPG.Portable</RootNamespace>
+    <AssemblyName>PPGFacade.Portable</AssemblyName>
+    <RootNamespace>PPGFacade.Portable</RootNamespace>
     <Version>0.1.0-beta.2</Version>
     <Product>PPG Portable Helpers</Product>
     <Company>PPGFacade</Company>

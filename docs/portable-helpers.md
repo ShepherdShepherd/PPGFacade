@@ -1,36 +1,24 @@
 # Portable helpers
 
-`PPG.PortableHelpers` is a small, compiler-neutral helper assembly for People Playground mods. It never references `PPGModCompiler.*` or `PPGNativeRuntime.*`, and it only calls public game APIs that exist in both 1.27 and 1.28.
+`PPGFacade.Portable` is a small, compiler-neutral helper assembly for People Playground mods. Its implementation never references `PPGModCompiler.*` or `PPGNativeRuntime.*`, and it only calls public game APIs present in both 1.27 and 1.28.
 
-The generated `PPGModCompiler.Api.*` classes remain a PPGFacade-only compatibility convenience. New mods that want to work with multiple compilers should use the portable helpers below instead.
+The generated `PPGModCompiler.Api.*` classes remain a legacy PPGFacade-only convenience. New mods should use `PPGFacade.Portable` instead.
 
-## Two ways to use it
+## Default with PPGFacade: no files to copy
 
-### 1. Vendor the source
-
-Copy these two files unchanged into your mod's script folder and list them in `mod.json` `Scripts`:
-
-```text
-helpers/PPG.Portable/NativeAccess.cs
-helpers/PPG.Portable/PortableHelpers.cs
-```
-
-Example manifests for both loaders accept ordinary `.cs` sources. No assembly reference or PPGFacade package is required, so the same source files compile under the official compiler, PPGFacade, or another compiler.
+Just import the namespace and use the helpers:
 
 ```csharp
-using PPG.Portable;
+using PPGFacade.Portable;
 using UnityEngine;
 
 public static class PortableExample
 {
-    public static void Main()
+    public static void OnLoad()
     {
         PortableHelpers.AddCategory("My Category", "Added from my mod");
-
-        Map map = PortableHelpers.CreateMap("My Map", "Created at runtime");
-        PortableHelpers.AddMap(map);
-
-        bool added = PortableHelpers.AddPower<MyPower>("My Power", "A custom power", null);
+        PortableHelpers.AddMap(PortableHelpers.CreateMap("My Map", "Created at runtime"));
+        PortableHelpers.AddPower<MyPower>("My Power", "A custom power", null);
     }
 }
 
@@ -39,54 +27,67 @@ public class MyPower : ToolBehaviour
 }
 ```
 
-When these canonical source files are vendored unchanged under PPGFacade, they are recognized as audited portable helpers rather than suspicious mod-authored reflection. PPGFacade also rewrites the `ModAPI.RegisterPower<T>` call inside `AddPower<T>` so the registration belongs to the mod and is cleaned up on disable or hot reload. Edited copies no longer match the canonical hash and are scanned like any other mod code.
+When PPGFacade sees a `using PPGFacade.Portable;` demand (or unresolved `PortableHelpers` / `NativeAccess` references), its demand matcher enables the modular `helper.portable` provider. The worker injects the canonical helper source into that mod build and adds the `intercept.modapi.register-power` rule, so `AddPower<T>` is routed through PPGFacade's ownership handling. Nothing is copied into the mod folder and no assembly reference is needed for normal PPGFacade builds.
 
-### 2. Reference the prebuilt assembly
+If the mod already declares types in `PPGFacade.Portable` (for example when porting with vendored source), the compiler detects the local definitions and does not inject duplicates.
+
+`AddCategory` and `AddPower` return `false` until the game has created `CatalogBehaviour.Main` / `ToolLibrary.Instance`. `AddMap` works as soon as `MapRegistry` is available.
+
+## Porting to another compiler: vendor the source
+
+Only when moving the mod to the official compiler or another compiler, copy these two files unchanged into the mod's script folder and add them to `mod.json` `Scripts`:
+
+```text
+helpers/PPGFacade.Portable/NativeAccess.cs
+helpers/PPGFacade.Portable/PortableHelpers.cs
+```
+
+The namespace stays `PPGFacade.Portable`, so the mod's `using` and calls do not change. The files compile without PPGFacade packages against both game versions and call public native APIs that other compilers already support.
+
+If those unchanged files are also built by PPGFacade, they are recognized as audited canonical helpers by content hash rather than suspicious mod-authored reflection. `AddPower<T>` is still rewritten for ownership. Edited copies no longer match the hash and are scanned as ordinary mod code.
+
+## Prebuilt assembly and VS Code
 
 `build.cmd` publishes:
 
 ```text
-dist/ppgModCompiler/portable-helpers/PPG.PortableHelpers.dll
+dist/ppgModCompiler/portable-helpers/PPGFacade.Portable.dll
 dist/ppgModCompiler/portable-helpers/source/NativeAccess.cs
 dist/ppgModCompiler/portable-helpers/source/PortableHelpers.cs
 dist/ppgModCompiler/mod-dev/PPGMod.csproj
-dist/ppgModCompiler/mod-dev/PPG.PortableHelpers.dll
-dist/ppgModCompiler/mod-dev/PPG.PortableHelpers.xml
+dist/ppgModCompiler/mod-dev/PPGFacade.Portable.dll
+dist/ppgModCompiler/mod-dev/PPGFacade.Portable.xml
 ```
 
-A mod with its own compiler can reference `PPG.PortableHelpers.dll` directly. The DLL targets `netstandard2.1`, contains no PPGFacade compiler or runtime references, and was compiled successfully against both installed game versions. Under another compiler it calls that compiler's normal native APIs. Under PPGFacade, the referenced DLL works as ordinary native registration but is not rewritten for ownership cleanup; vendor the source files when automatic cleanup is wanted.
+The DLL targets `netstandard2.1`, has no PPGFacade compiler/runtime references, and builds against both installed game versions. It exists for editor references and for mods with their own build project. Under PPGFacade source injection is preferred because it enables ownership rewriting; a directly referenced DLL calls public native APIs but is not rewritten.
 
-### VS Code and a `.csproj`
-
-The game's mod format remains source files plus `mod.json`; the `.csproj` is for editor IntelliSense and an optional compile check, not a replacement mod package. Copy `dist/ppgModCompiler/mod-dev/PPGMod.csproj`, `PPG.PortableHelpers.dll`, and `PPG.PortableHelpers.xml` into your mod source folder (or point `PPGPortableHelpers` at the DLL). Open that folder in VS Code with C# Dev Kit or the C# extension. The project includes your `.cs` files by default and references the helper assembly plus common game modules with `Private=false`.
+The game's mod format remains source files plus `mod.json`; `.csproj` is only for VS Code IntelliSense and an optional compile check. Copy `PPGMod.csproj`, `PPGFacade.Portable.dll`, and `PPGFacade.Portable.xml` into the mod source folder and open it with the C# extension or C# Dev Kit. The template includes all local `.cs` files and references the helper plus common Unity modules with `Private=false`.
 
 ```powershell
 dotnet build .\PPGMod.csproj -p:GameRoot="C:\Path\To\People Playground"
 ```
 
-`PPGMod.csproj` defaults `GameRoot` to the default Steam library and looks for `PPG.PortableHelpers.dll` beside itself, then in this repository's `dist` output. Override paths without editing the project:
+`PPGMod.csproj` defaults `GameRoot` to the usual Steam location and finds the DLL beside itself or in this repository's `dist` output. Override paths without editing:
 
 ```powershell
 dotnet build .\PPGMod.csproj `
   -p:GameRoot="D:\SteamLibrary\steamapps\common\People Playground" `
-  -p:PPGPortableHelpers="C:\People Playground Modding\PPGFacade\dist\ppgModCompiler\portable-helpers\PPG.PortableHelpers.dll"
+  -p:PPGPortableHelpers="C:\People Playground Modding\PPGFacade\dist\ppgModCompiler\portable-helpers\PPGFacade.Portable.dll"
 ```
-
-Add more TMP/UI/game module references to the project when your mod uses them. Do not copy the editor-check output DLL into the mod in place of source compilation; PPGFacade and the official compiler still build from your `.cs` sources.
 
 ## API
 
 ### `PortableHelpers.AddCategory(string name, string description, Sprite icon = null)`
 
-Checks that the catalog is ready and no category with the same name already exists, then registers the category through native `ModAPI.RegisterCategory`. Returns `false` when the catalog is unavailable or the name is already registered.
+Checks catalog readiness and duplicate names, then calls native `ModAPI.RegisterCategory`. Returns `false` when the catalog is unavailable or the name already exists.
 
 ### `PortableHelpers.CreateMap(...)` and `AddMap(Map map)`
 
-`CreateMap` creates a `Map` ScriptableObject with name, description, thumbnail, preview, prefab, optional instantiate override, and unique identity (a GUID when omitted). `AddMap` registers it through native `MapRegistry.Register`, assigning a GUID when the map has no identity. It returns `false` if that identity is already registered.
+`CreateMap` creates a `Map` ScriptableObject with name, description, thumbnail, preview, prefab, optional instantiate override, and identity (GUID when omitted). `AddMap` registers it through native `MapRegistry.Register` and returns `false` for a duplicate identity.
 
-### `PortableHelpers.AddPower<T>(string name, string description, Sprite icon, string parent = null)`
+### `PortableHelpers.AddPower<T>(name, description, icon, parent = null)`
 
-Checks that `ToolLibrary.Instance` is available and that the same type/name pair is not already present, then calls the native `ModAPI.RegisterPower<T>`. Returns `false` when no map has loaded yet or the power is already present.
+Checks `ToolLibrary.Instance` and duplicate type/name entries, then calls native `ModAPI.RegisterPower<T>`. Returns `false` before a map has loaded or when the entry already exists.
 
 ### `NativeAccess`
 
@@ -99,8 +100,11 @@ NativeAccess.Call(item, "PrivateMethod", argument);
 var staticValue = NativeAccess.GetStaticField<int>(typeof(CatalogBehaviour), "privateStatic");
 ```
 
-It obtains `Assembly-CSharp` from the game's own `CatalogBehaviour` type rather than a compiler-generated alias. It refuses other assemblies (including Steam and loader types), non-private members, open generic methods, and types whose signatures touch IO, reflection, interop, networking, diagnostics, security, serialization, XML, or known loader internals. This is a scoped reflection surface, not a sandbox.
+It obtains `Assembly-CSharp` from the game's own `CatalogBehaviour` type rather than a compiler-generated alias. It refuses other assemblies (including Steam and loader types), non-private members, open generic methods, and member signature types touching IO, reflection, interop, networking, diagnostics, security, serialization, XML, or known loader internals. This is a scoped reflection surface, not a sandbox.
 
-## Compiler independence check
+## Verification
 
-The helper project is built against both 1.27.17 and 1.28.59, and the compiled DLL contains no `PPGModCompiler` or `PPGNativeRuntime` references. A live 1.28.59 integration probe vendored both files unchanged, passed the safety policy and emitted-metadata verification, and successfully registered a map before any map had loaded. The category and power helpers correctly returned `false` before their native catalogs were ready; their success paths call the same native `ModAPI.RegisterCategory` and `ModAPI.RegisterPower<T>` methods documented above.
+- The helper project builds against both 1.27.17 and 1.28.59; the DLL contains no `PPGModCompiler` or `PPGNativeRuntime` references.
+- A live 1.28.59 probe with only `Entry.cs` and `using PPGFacade.Portable;` compiled through the automatically selected `helper.portable` provider. Compiler logs confirmed `facade=helper.portable; intercept=intercept.modapi.register-power`, and the probe successfully registered a map during `OnLoad`.
+- A vendored-source probe also compiled through source and emitted-metadata policy checks. Its early readiness checks returned `false` for category and power before those native catalogs existed; their success paths directly call the documented public native methods.
+- The VS Code template compiled a sample mod using all helpers with 0 warnings and 0 errors.
