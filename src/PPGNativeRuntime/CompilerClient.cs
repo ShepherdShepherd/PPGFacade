@@ -102,9 +102,12 @@ namespace PPGNativeRuntime
                 OutputFileName = output,
                 Paths = scripts,
                 AssemblyReferenceLocations = ReferenceNames.Select(n => Path.Combine(_managedDirectory, n))
-                    .Concat(extraReferences ?? Array.Empty<string>())
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .Concat(new[] { Path.Combine(_compilerDirectory, "runtime", "PPGNativeRuntime.dll") }).ToArray(),
+                .Concat(extraReferences ?? Array.Empty<string>())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+#if !LEGACY127
+                .Concat(new[] { Path.Combine(_compilerDirectory, "runtime", "PPGFacade.UIExtensions.dll") })
+#endif
+                .Concat(new[] { Path.Combine(_compilerDirectory, "runtime", "PPGNativeRuntime.dll") }).ToArray(),
                 MainClass = meta.EntryPoint,
                 Directory = mod.Directory.FullName,
                 RejectShadyCode = _rejectShadyCode && !policyApproved,

@@ -68,6 +68,10 @@ dotnet build (Join-Path $sourceRoot 'src\PPGNativeRuntime\PPGNativeRuntime.cspro
 if ($LASTEXITCODE -ne 0) { throw 'Native runtime build failed.' }
 dotnet build (Join-Path $sourceRoot 'src\PPGNativeBootstrap\PPGNativeBootstrap.csproj') -c $Configuration -o $runtime --nologo
 if ($LASTEXITCODE -ne 0) { throw 'Native bootstrap build failed.' }
+Write-Host 'Building the recovered Unity UI Extensions compatibility library...'
+dotnet build (Join-Path $sourceRoot 'helpers\UnityUIExtensions\PPGFacade.UIExtensions.csproj') -c $Configuration -o $runtime -p:GameRoot="$GameRoot" --nologo
+if ($LASTEXITCODE -ne 0) { throw 'Unity UI Extensions compatibility library build failed.' }
+Copy-Item -LiteralPath (Join-Path $sourceRoot 'helpers\UnityUIExtensions\LICENSE.md') -Destination (Join-Path $dist 'LICENSE-UnityUIExtensions.md') -Force
 $hookLibraries = Join-Path $sourceRoot 'vendor\HarmonyX'
 foreach ($library in @('0Harmony.dll', 'MonoMod.RuntimeDetour.dll', 'MonoMod.Utils.dll', 'Mono.Cecil.dll')) {
     Copy-Item -LiteralPath (Join-Path $hookLibraries $library) -Destination $runtime -Force

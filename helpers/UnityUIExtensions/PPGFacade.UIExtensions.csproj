@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>PPGFacade.UIExtensions</AssemblyName>
+    <RootNamespace>PPGFacade.UIExtensions</RootNamespace>
+    <Version>0.1.0-beta.2</Version>
+    <Product>PPGFacade Unity UI Extensions compatibility</Product>
+    <Company>PPGFacade</Company>
+    <Description>Restores the UnityEngine.UI.Extensions library embedded in People Playground 1.27 for legacy mods running on 1.28.</Description>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <NoWarn>$(NoWarn);CS0108;CS0114;CS0168;CS0169;CS0219;CS0414;CS0618;CS0649;CS0672;CS1591</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup>
+    <Managed>$(GameRoot)\People Playground_Data\Managed</Managed>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Managed)\UnityEngine*.dll">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

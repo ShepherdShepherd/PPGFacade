@@ -247,8 +247,10 @@ internal static class RequestValidator
             }
 
             var facade = Path.GetFullPath(Path.Combine(managedRoot, "..", "..", "ppgModCompiler", "runtime", "PPGNativeRuntime.dll"));
-            var isOwnedFacade = string.Equals(full, facade, StringComparison.OrdinalIgnoreCase);
-            if (!isOwnedFacade && (!PathSafety.IsUnder(full, managedRoot) ||
+            var uiExtensions = Path.GetFullPath(Path.Combine(managedRoot, "..", "..", "ppgModCompiler", "runtime", "PPGFacade.UIExtensions.dll"));
+            var isOwnedRuntimeAssembly = string.Equals(full, facade, StringComparison.OrdinalIgnoreCase) ||
+                                         string.Equals(full, uiExtensions, StringComparison.OrdinalIgnoreCase);
+            if (!isOwnedRuntimeAssembly && (!PathSafety.IsUnder(full, managedRoot) ||
                 !string.Equals(Path.GetDirectoryName(full), PathSafety.TrimEnd(managedRoot), StringComparison.OrdinalIgnoreCase)))
             {
                 throw new ValidationException("Assembly references must be directly inside the game Managed directory: " + full);

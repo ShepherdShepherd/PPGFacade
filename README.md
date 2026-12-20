@@ -112,6 +112,10 @@ With PPGFacade as your compiler, `PPGFacade.Portable` helpers require **no files
 
 Only when porting the mod to another compiler do you vendor the two source files from [`helpers/PPGFacade.Portable`](helpers/PPGFacade.Portable). The namespace and calls stay identical, so porting needs no code changes. If those unchanged files are also compiled by PPGFacade, the provider detects the local definitions and stands down; they are recognized as audited helper sources and are not flagged as suspicious reflection. Edited copies are scanned as ordinary mod code. See the [portable helper guide](docs/portable-helpers.md), including the optional [VS Code project and assembly](docs/portable-helpers.md#prebuilt-assembly-and-vs-code).
 
+### Recovered Unity UI Extensions
+
+People Playground 1.27 embedded **Unity UI Extensions** inside its main assembly; 1.28 removed those 227 public types, breaking legacy mods that use controls such as `UILineRenderer`, `ColorPickerControl`, `ReorderableList`, `ExtensionsToggle`, or `Easing`. On a modern target PPGFacade now automatically adds the compiler reference to `runtime\PPGFacade.UIExtensions.dll`. The DLL contains the real recovered components and utilities — not compile-only facades — so serialized fields, Unity components, and events keep working. The native 1.27 compiler does not add this reference because its original assembly already supplies the types; native symbols are still preferred on every target. See [Unity UI Extensions compatibility](docs/ui-extensions.md).
+
 ### How the symbol matcher decides
 
 Native code that already compiles is never sent through a bridge. If Roslyn reports an unresolved call, the matcher records:
@@ -157,6 +161,7 @@ src/PPGModCompiler/      compile service, validation, jobs and audit
 src/PPGNativeRuntime/    loader, ownership, lifecycle, UI and developer tools
 src/PPGNativeBootstrap/  Mono bootstrap
 helpers/PPGFacade.Portable/    compiler-neutral helpers; source-vendorable or buildable as a DLL
+helpers/UnityUIExtensions/     recovered Unity UI Extensions compatibility library (real components)
 native/                  minimal version.dll proxy
 installer/               PPGFacade setup definition
 docs/                    provider catalog and generated symbol inventory
