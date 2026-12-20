@@ -12,6 +12,8 @@
     <Description>Compiler-neutral source helpers for People Playground mods.</Description>
     <Deterministic>true</Deterministic>
     <DebugType>none</DebugType>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
   <PropertyGroup>
     <Managed>$(GameRoot)\People Playground_Data\Managed</Managed>

@@ -49,9 +49,30 @@ When these canonical source files are vendored unchanged under PPGFacade, they a
 dist/ppgModCompiler/portable-helpers/PPG.PortableHelpers.dll
 dist/ppgModCompiler/portable-helpers/source/NativeAccess.cs
 dist/ppgModCompiler/portable-helpers/source/PortableHelpers.cs
+dist/ppgModCompiler/mod-dev/PPGMod.csproj
+dist/ppgModCompiler/mod-dev/PPG.PortableHelpers.dll
+dist/ppgModCompiler/mod-dev/PPG.PortableHelpers.xml
 ```
 
 A mod with its own compiler can reference `PPG.PortableHelpers.dll` directly. The DLL targets `netstandard2.1`, contains no PPGFacade compiler or runtime references, and was compiled successfully against both installed game versions. Under another compiler it calls that compiler's normal native APIs. Under PPGFacade, the referenced DLL works as ordinary native registration but is not rewritten for ownership cleanup; vendor the source files when automatic cleanup is wanted.
+
+### VS Code and a `.csproj`
+
+The game's mod format remains source files plus `mod.json`; the `.csproj` is for editor IntelliSense and an optional compile check, not a replacement mod package. Copy `dist/ppgModCompiler/mod-dev/PPGMod.csproj`, `PPG.PortableHelpers.dll`, and `PPG.PortableHelpers.xml` into your mod source folder (or point `PPGPortableHelpers` at the DLL). Open that folder in VS Code with C# Dev Kit or the C# extension. The project includes your `.cs` files by default and references the helper assembly plus common game modules with `Private=false`.
+
+```powershell
+dotnet build .\PPGMod.csproj -p:GameRoot="C:\Path\To\People Playground"
+```
+
+`PPGMod.csproj` defaults `GameRoot` to the default Steam library and looks for `PPG.PortableHelpers.dll` beside itself, then in this repository's `dist` output. Override paths without editing the project:
+
+```powershell
+dotnet build .\PPGMod.csproj `
+  -p:GameRoot="D:\SteamLibrary\steamapps\common\People Playground" `
+  -p:PPGPortableHelpers="C:\People Playground Modding\PPGFacade\dist\ppgModCompiler\portable-helpers\PPG.PortableHelpers.dll"
+```
+
+Add more TMP/UI/game module references to the project when your mod uses them. Do not copy the editor-check output DLL into the mod in place of source compilation; PPGFacade and the official compiler still build from your `.cs` sources.
 
 ## API
 

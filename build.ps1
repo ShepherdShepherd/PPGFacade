@@ -82,6 +82,10 @@ New-Item -ItemType Directory -Path $portableSource -Force | Out-Null
 foreach ($name in @('NativeAccess.cs', 'PortableHelpers.cs')) {
     Copy-Item -LiteralPath (Join-Path $sourceRoot "helpers\PPG.Portable\$name") -Destination $portableSource -Force
 }
+$modDevelopment = Join-Path $dist 'mod-dev'
+New-Item -ItemType Directory -Path $modDevelopment -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $portable 'PPG.PortableHelpers.dll'), (Join-Path $portable 'PPG.PortableHelpers.xml') -Destination $modDevelopment -Force
+Copy-Item -LiteralPath (Join-Path $sourceRoot 'helpers\ModTemplate\PPGMod.csproj') -Destination $modDevelopment -Force
 
 $versionsRoot = Join-Path (Split-Path -Parent $sourceRoot) 'versions'
 $targets = @()

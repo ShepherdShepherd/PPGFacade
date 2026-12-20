@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Editor / IntelliSense project for a People Playground source mod.
+    This compiles a check assembly; it does not replace mod.json or the game's mod compiler.
+    Override GameRoot or PPGPortableHelpers with -p:Name=Value when your paths differ.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MyMod.EditorCheck</AssemblyName>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GameRoot Condition="'$(GameRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\People Playground</GameRoot>
+    <Managed>$(GameRoot)\People Playground_Data\Managed</Managed>
+    <PPGPortableHelpers Condition="'$(PPGPortableHelpers)' == '' and Exists('$(MSBuildThisFileDirectory)PPG.PortableHelpers.dll')">$(MSBuildThisFileDirectory)PPG.PortableHelpers.dll</PPGPortableHelpers>
+    <PPGPortableHelpers Condition="'$(PPGPortableHelpers)' == '' and Exists('$(MSBuildThisFileDirectory)..\..\dist\ppgModCompiler\portable-helpers\PPG.PortableHelpers.dll')">$(MSBuildThisFileDirectory)..\..\dist\ppgModCompiler\portable-helpers\PPG.PortableHelpers.dll</PPGPortableHelpers>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="PPG.PortableHelpers" HintPath="$(PPGPortableHelpers)">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(Managed)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Managed)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(Managed)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(Managed)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Physics2DModule"><HintPath>$(Managed)\UnityEngine.Physics2DModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AnimationModule"><HintPath>$(Managed)\UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(Managed)\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(Managed)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(Managed)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(Managed)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(Managed)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
