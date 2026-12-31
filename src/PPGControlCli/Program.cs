@@ -4,6 +4,8 @@ using System.Text.Json;
 
 var parts = args.ToList();
 if (parts.Count == 0) { Usage(); return 2; }
+if (parts[0].Equals("skill", StringComparison.OrdinalIgnoreCase) || parts[0].Equals("skills", StringComparison.OrdinalIgnoreCase))
+    return SkillCommands.Run(parts.Skip(1).ToList(), AppContext.BaseDirectory);
 string command;
 var payload = new Dictionary<string, object?>();
 switch (parts[0].ToLowerInvariant())
@@ -81,4 +83,4 @@ static string? FindContext(string start)
     }
     return null;
 }
-static void Usage() => Console.Error.WriteLine("usage: ppgdev ping | mods [name] | reload <name> | enable <name> | disable <name> | items | find <Type> | components <id> | inspect <id> | serialize <id> | call <id> <method> [json-array] | call-static <Type> <method> [json-array] | spawn <name> <x> <y> | tail [lines] | raw <command> [json-object]");
+static void Usage() => Console.Error.WriteLine("usage: ppgdev ping | mods [name] | reload <name> | enable <name> | disable <name> | items | find <Type> | components <id> | inspect <id> | serialize <id> | call <id> <method> [json-array] | call-static <Type> <method> [json-array] | spawn <name> <x> <y> | tail [lines] | raw <command> [json-object] | skill list | skill show <name> [reference]");

@@ -34,6 +34,18 @@ PPGFacade also restores the native **Reject suspicious mods (PPGFacade)** row on
 
 For mod development, use `FacadeMods\dev\<mod>\` instead. Changes are recompiled and hot-reloaded automatically. `F10` opens the PPGFacade console and `F11` reloads the most recently selected mod.
 
+### Built-in agent skill
+
+PPGFacade installs an English-language development skill for coding agents at `ppgModCompiler\skills\people-playground-modding\SKILL.md`. It covers legacy mod structure, lifecycle, diagnostics, `PPGFacade.Portable`, the current facade/bridge/interception system, and how to inspect installed game APIs without bundling decompiled game code. Agents can read it directly or without a running game through the installed CLI:
+
+```powershell
+.\.\devkit\ppgdev.exe skill list
+.\.\devkit\ppgdev.exe skill show people-playground-modding
+.\.\devkit\ppgdev.exe skill show people-playground-modding facade-system
+```
+
+The skill is documentation only and does not alter mod trust or compilation.
+
 > **Why another mod folder?** Facade Mods is owned entirely by PPGFacade. It does not scan or share the stock `Mods\` directory, so the original loader and PPGFacade never compile or run the same folder twice. Earlier development builds used `PPGNativeMods`; move those folders to `FacadeMods` if upgrading locally.
 
 ## Installation

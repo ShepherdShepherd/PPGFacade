@@ -61,6 +61,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Compiler worker publish failed.' }
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'config.default.json') -Destination (Join-Path $dist 'config.json') -Force
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'runtime.default.json') -Destination (Join-Path $dist 'runtime.json') -Force
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'README.md') -Destination (Join-Path $dist 'README.md') -Force
+$skills = Join-Path $sourceRoot 'skills'
+if (-not (Test-Path -LiteralPath (Join-Path $skills 'people-playground-modding\SKILL.md'))) { throw 'Bundled agent skill is missing.' }
+Copy-Item -LiteralPath $skills -Destination (Join-Path $dist 'skills') -Recurse -Force
 
 Write-Host 'Building the integrated native mod runtime...'
 $runtime = Join-Path $dist 'runtime'
