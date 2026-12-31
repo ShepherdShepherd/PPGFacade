@@ -1,0 +1,17 @@
+{
+  "Name": "Advanced Strength System",
+  "Author": "PPGFacade Local",
+  "Description": "PID posture control and graded biological strength.",
+  "ModVersion": "1.0.0",
+  "GameVersion": "1.28.59",
+  "EntryPoint": "AdvancedStrengthSystem.Entry",
+  "Scripts": [
+    "Entry.cs",
+    "StrengthLevel.cs",
+    "StrengthLimbState.cs",
+    "PidRagdollController.cs",
+    "TwoBoneIk.cs"
+  ],
+  "Tags": ["gameplay", "physics", "controller"],
+  "Active": true
+}
